@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Série 21</title>
 <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -1639,6 +1639,12 @@ function startApp(PLAN,SESSION){
   $("sSync").addEventListener("click",function(){$("sOut").textContent="Envoi…";Store.flushAll().then(function(r){paintSet();paintStatus();if(r.left)$("sOut").textContent=r.left+" séance"+(r.left>1?"s":"")+" toujours en attente (réseau ou jeton).";});});
   paintSet();
 }
+// pas de zoom du tout : iOS ignore user-scalable=no, on bloque donc les gestes à deux doigts (le double appui est coupé par touch-action)
+(function(){
+  function no(e){e.preventDefault();}
+  ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,no,{passive:false});});
+  document.addEventListener("touchmove",function(e){if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault();},{passive:false});
+})();
 Store.boot(startApp);
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
 </script>
