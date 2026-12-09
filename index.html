@@ -2,8 +2,8 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Série 21</title>
-<meta name="theme-color" content="#f4ecdd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15110e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -39,6 +39,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 var(--sys);ov
 body.lock{overflow:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--nav);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .wrap{max-width:560px;margin:0 auto}
+html{touch-action:manipulation}
+button,input,select,textarea,label{touch-action:manipulation}
 button{-webkit-tap-highlight-color:transparent;transition:transform .14s ease,background-color .2s ease,color .2s ease,opacity .2s}
 button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
@@ -127,8 +129,12 @@ textarea{width:100%;min-height:96px;border:0;border-radius:12px;background:var(-
 .m.on{background:var(--accent);color:#fff}
 .scap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;padding:0 2px}
 .scap strong{color:var(--ink);font-size:13px}
+.nrate{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px;font:400 16px var(--sys);color:var(--ink2);cursor:pointer}
+.nrate input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.nrate input:checked{background:var(--accent);border-color:var(--accent)}
+.nrate input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .glob{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--line)}
-.glob b{font:700 28px var(--round);font-variant-numeric:tabular-nums}
+.glob b{flex:none;white-space:nowrap;font:700 28px var(--round);font-variant-numeric:tabular-nums}
 
 /* ---- lignes repliées : rangées de liste avec chevron ---- */
 .shut{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:8px 0;padding:12px 14px 12px 16px;
@@ -225,7 +231,7 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .reset{display:block;width:100%;margin:10px 0 8px;background:var(--surface);border:0;border-radius:14px;color:var(--rust);height:50px;font:400 17px var(--sys);cursor:pointer}
 
 /* ---- repos : pastille flottante, le soleil se couche derrière les bandes ---- */
-#rest{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--tabh) + 10px);z-index:62;
+#rest{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--tabh) + 12px);z-index:62;
   -webkit-transform:translateZ(0);background:#1A0C12;color:#fff;border-radius:40px;box-shadow:0 14px 34px rgba(0,0,0,.32);
   padding:10px 10px 10px 12px;transform:translate3d(0,calc(100% + var(--tabh) + 20px),0);transition:transform .3s cubic-bezier(.2,.9,.25,1)}
 #rest.show{transform:translate3d(0,0,0)}
@@ -241,8 +247,8 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 #rest button{height:48px;min-width:48px;border-radius:24px;border:0;background:rgba(255,255,255,.15);color:inherit;font:600 16px var(--round);cursor:pointer;padding:0 10px;flex:none}
 #rest #rx{background:var(--accent);color:#fff}
 #rest.fin button,#rest.fin #rx{background:rgba(0,0,0,.18)}
-#flash{position:fixed;inset:0;z-index:30;background:var(--accent);opacity:0;pointer-events:none}
-#flash.go{animation:fl .5s ease-out 3}
+#flash{position:fixed;inset:0;z-index:30;background:transparent;opacity:0;pointer-events:none}
+#flash.go{background:var(--accent);animation:fl .5s ease-out 3}
 @keyframes fl{0%{opacity:.85}100%{opacity:0}}
 
 /* ---- alertes (dialogues iOS) ---- */
@@ -251,11 +257,16 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .dlg .box{transform:scale(1.08);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
 .dlg.on .box{transform:none;opacity:1}
 .dlg[hidden]{display:none}
-.box{background:var(--surface);border-radius:16px;padding:20px 18px 14px;max-width:320px;width:100%;text-align:center}
+.box{background:var(--surface);border-radius:20px;padding:22px 18px 18px;max-width:340px;width:100%;text-align:center}
 .box h3{font:600 17px var(--sys);margin:0 0 6px}
-.box p{margin:0;color:var(--ink);font-size:14px;line-height:1.4}
-.box .frow2{flex-direction:column}
-.pend{margin:8px 0 12px;padding-left:0;list-style:none;font-size:14px;line-height:1.5;color:var(--muted)}
+.box p{margin:0;color:var(--ink);font-size:15px;line-height:1.4}
+.box .frow2{flex-direction:column;gap:8px;margin-top:18px}
+.box .frow2 button{flex:none;width:100%;height:50px;border-radius:14px;font:600 17px var(--sys)}
+.box .frow2 .sec{background:var(--surface2);color:var(--accent)}
+.box .frow2 .dang{background:var(--rust);color:#fff}
+.box .frow2 .pri{background:var(--accent);color:#fff}
+.pend{margin:10px 0 14px;padding:4px 12px;list-style:none;font-size:14px;line-height:1.4;color:var(--muted);text-align:left;background:var(--bg);border-radius:12px;max-height:34vh;overflow:auto}
+.pend li{padding:6px 0}.pend li+li{border-top:.5px solid var(--line)}
 
 /* ---- accueil et fin : écrans iOS avec la carte « ciel de crépuscule » ---- */
 .poster{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden;
@@ -350,6 +361,12 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
   background:var(--surface);border:0;border-radius:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
 .hrowb:active{transform:none;background:var(--surface2)}
 .hrowb.on{border-radius:14px 14px 0 0}
+.swr{position:relative;margin:8px 0 0;border-radius:14px;overflow:hidden;background:var(--rust)}
+.swr.on{border-radius:14px 14px 0 0}
+.swr .hrowb{margin:0;position:relative;z-index:1;touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.9,.25,1)}
+.swr .hrowb:active{background:var(--surface)}
+.swdel{position:absolute;top:0;right:0;bottom:0;width:96px;border:0;background:var(--rust);color:#fff;font:600 15px var(--sys);cursor:pointer}
+.swdel:active{transform:none;opacity:.8}
 .hrowb .nm{font:600 16px/1.25 var(--sys)}
 .hrowb .sm{font-size:14px;color:var(--muted);margin-top:2px}
 .hrowb .st{flex:none;font:600 16px var(--round);color:var(--accent);font-variant-numeric:tabular-nums}
@@ -431,6 +448,12 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 <div class="sheetw" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="grab"></div><h3 id="shT"></h3><p id="shS"></p><div class="opts" id="shBody"></div>
   <button type="button" class="sec" id="shNo" style="width:100%;margin-top:12px">Annuler</button>
+</div></div>
+
+<div class="dlg" id="dlg3" hidden role="dialog" aria-modal="true" aria-labelledby="dlg3T"><div class="box">
+  <h3 id="dlg3T">Supprimer la séance ?</h3>
+  <p>Elle disparaît de l'historique, sur ce téléphone et sur GitHub.</p>
+  <div class="frow2"><button type="button" class="sec" id="d3No">Annuler</button><button type="button" class="dang" id="d3Yes">Supprimer</button></div>
 </div></div>
 
 <div class="dlg" id="dlg2" hidden role="dialog" aria-modal="true" aria-labelledby="d2T"><div class="box">
@@ -776,9 +799,11 @@ function startApp(PLAN,SESSION){
   function collapse(k){cancelNext();state.cur="-";save();render();goTo(k);}
   // ---- passage au suivant : bouton, ou automatique 5 s après la note (annulé si tu touches la fiche) ----
   var nextKey=null,nextLeft=0,nextT=null;
-  var errDiff={},errKg=null,errMotiv=false;
+  var errDiff={},errKg=null,errMotiv=false,errOrder=null;
+  // noté, passé ou « ne pas noter »
+  function rated(id){var s=S(id);return s.skip||s.diff||s.nr;}
   function checkRated(u){
-    var miss=u.ex.filter(function(x){return !S(x.id).skip&&!S(x.id).diff;});
+    var miss=u.ex.filter(function(x){return !rated(x.id);});
     if(!miss.length)return true;
     miss.forEach(function(x){errDiff[x.id]=1;});render();
     if(u.ex.length>1)goSlide(u.key,u.ex.indexOf(miss[0]));
@@ -845,17 +870,25 @@ function startApp(PLAN,SESSION){
         row.appendChild(b);
         if(errKg===e.id+"-"+idx){row.classList.add("bad");var em=mk("div","errmsg","Renseigne un poids pour valider cette série");em.dataset.k="err-"+e.id+"-"+idx;card.appendChild(em);}
         card.appendChild(row);
+        if(errOrder===e.id+"-"+idx){var eo=mk("div","errmsg","Valide d'abord la série "+(st.sets.findIndex(function(x){return !x.done;})+1));eo.dataset.k="eo-"+e.id+"-"+idx;card.appendChild(eo);}
+        if(errOrder===e.id+"-"+idx+"u"){var eu=mk("div","errmsg","Décoche d'abord les séries suivantes");eu.dataset.k="eu-"+e.id+"-"+idx;card.appendChild(eu);}
       });
       // la note de difficulté n'apparaît qu'une fois l'exercice terminé
-      if(exDone(e)||st.diff)card.appendChild(markDiff(e,scale("Difficulté de l'exercice",st.diff,DL,"d",function(v){
-        st.diff=v;if(v)delete errDiff[e.id];save();
-        if(v&&uDone(u)&&u.ex.every(function(x){return S(x.id).skip||S(x.id).diff;})){render();armNext(u.key);}
+      function afterRate(v){
+        if(v&&uDone(u)&&u.ex.every(function(x){return rated(x.id);})){render();armNext(u.key);}
         else if(v&&uDone(u)&&u.ex.length>1){
-          var j=-1;u.ex.forEach(function(x,k){if(j<0&&!S(x.id).skip&&!S(x.id).diff)j=k;});
+          var j=-1;u.ex.forEach(function(x,k){if(j<0&&!rated(x.id))j=k;});
           render();if(j>=0)setTimeout(function(){goSlide(u.key,j);},250);
         }
         else{if(nextKey===u.key)cancelNext();render();}
-      })));
+      }
+      if(exDone(e)||st.diff||st.nr){
+        if(!st.nr)card.appendChild(markDiff(e,scale("Difficulté de l'exercice",st.diff,DL,"d",function(v){st.diff=v;if(v)delete errDiff[e.id];save();afterRate(v);})));
+        // exercice facile (étirements, McKenzie…) : pas de note, il ne compte pas dans la difficulté de la séance
+        var nrl=mk("label","nrate"),nrc=document.createElement("input");nrc.type="checkbox";nrc.checked=!!st.nr;nrl.dataset.k="nr-"+e.id;
+        nrc.addEventListener("change",function(){st.nr=nrc.checked;if(st.nr){st.diff=0;delete errDiff[e.id];}save();afterRate(st.nr);});
+        nrl.appendChild(nrc);nrl.appendChild(mk("span",null,"Ne pas noter cet exercice"));card.appendChild(nrl);
+      }
       if(e.how)tools.appendChild(btn("tb"+(openHow[e.id]?" has":""),"Consignes",function(){
         if(openHow[e.id])shrink(card.querySelector(".how"),function(){openHow[e.id]=false;render();});else{openHow[e.id]=true;render();}}));
       if(e.note)tools.appendChild(btn("tb"+(openNote[e.id]?" has":""),"Info",function(){
@@ -895,6 +928,11 @@ function startApp(PLAN,SESSION){
     if(!s.done&&e.kind==="kg"&&String(s.kg).trim()===""&&e.kg==null){
       errKg=e.id+"-"+idx;render();var inp=$("kg-"+e.id+"-"+idx);if(inp)inp.focus();return;
     }
+    // une série ne se valide qu'après les précédentes ; une série ne se décoche que si les suivantes ne sont pas faites
+    if(!s.done){var gap=-1;for(var g=0;g<idx;g++)if(!st.sets[g].done){gap=g;break;}
+      if(gap>=0){errOrder=e.id+"-"+idx;render();setTimeout(function(){if(errOrder===e.id+"-"+idx){errOrder=null;render();}},2600);return;}}
+    else if(st.sets.slice(idx+1).some(function(x){return x.done;})){errOrder=e.id+"-"+idx+"u";render();setTimeout(function(){if(errOrder===e.id+"-"+idx+"u"){errOrder=null;render();}},2600);return;}
+    errOrder=null;
     s.done=!s.done;
     if(s.done){
       if(e.kind==="kg"&&s.kg===""&&e.kg!=null)s.kg=String(e.kg);
@@ -938,7 +976,7 @@ function startApp(PLAN,SESSION){
     w.appendChild(cap);return w;
   }
   function diffAvg(){
-    var n=0,s=0;all().forEach(function(e){var st=S(e.id);if(!st.skip&&st.diff){n++;s+=st.diff;}});
+    var n=0,s=0;all().forEach(function(e){var st=S(e.id);if(!st.skip&&!st.nr&&st.diff){n++;s+=st.diff;}});
     return n?Math.round(10*s/n)/10:0;
   }
   function renderBilan(){
@@ -1083,7 +1121,7 @@ function startApp(PLAN,SESSION){
     state.ex={};
     all().forEach(function(e){var x=src.ex[e.id];if(!x||!Array.isArray(x.sets))return;
       state.ex[e.id]={sets:x.sets.map(function(s){return {kg:String(s.kg||""),v:String(s.v||""),done:!!s.done,autoKg:!!s.autoKg};}),
-        skip:!!x.skip,com:String(x.com||""),diff:Math.min(5,Math.max(0,+x.diff||0)),restAdj:x.restAdj==null?null:Math.min(600,Math.max(0,+x.restAdj||0))};});
+        skip:!!x.skip,com:String(x.com||""),diff:Math.min(5,Math.max(0,+x.diff||0)),nr:!!x.nr,restAdj:x.restAdj==null?null:Math.min(600,Math.max(0,+x.restAdj||0))};});
     ensure();
     state.notes=String(src.notes||"");state.sub=+src.sub||0;state.t=+src.t||0;state.motiv=Math.min(5,Math.max(0,+src.motiv||0));
     state.start=+src.start||0;state.dur=+src.dur||0;
@@ -1234,9 +1272,9 @@ function startApp(PLAN,SESSION){
   // le minuteur ne remonte que quand le clavier est ouvert (sinon la barre d'outils de Safari le décalait)
   function placeRest(){
     var vv=window.visualViewport,a=document.activeElement,kb=a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA");
-    if(!vv||!kb){restEl.style.bottom="0px";return;}
+    if(!vv||!kb){restEl.style.bottom="";return;}
     var off=window.innerHeight-vv.height-vv.offsetTop;
-    restEl.style.bottom=(off>80?Math.min(Math.round(off),Math.round(window.innerHeight*.6)):0)+"px";
+    restEl.style.bottom=off>80?Math.min(Math.round(off)+10,Math.round(window.innerHeight*.6))+"px":"";
   }
   document.addEventListener("focusin",function(){setTimeout(placeRest,300);});
   document.addEventListener("focusout",function(){setTimeout(placeRest,60);});
@@ -1290,7 +1328,7 @@ function startApp(PLAN,SESSION){
       $("hLead").textContent="Séance bouclée en "+hm(state.dur)+". Bien joué.";
       $("hK").textContent="Ta séance";$("hT").textContent=state.free?"Séance libre":THEME;
       cells=[[hm(state.dur),"durée"],[s.diff?String(s.diff).replace(".",","):"—","difficulté"],[String(s.series),"séries"]];
-      $("goBtn").textContent="Refaire une séance";fb.querySelector(".rt").textContent="Séance libre";sb_.hidden=false;
+      $("goBtn").textContent="Revoir la séance";fb.querySelector(".rt").textContent="Séance libre";sb_.hidden=true;
     }else{
       $("hK").textContent=state.free?"Séance libre":"Au programme";
       $("hT").textContent=state.free?(all().length?all().length+" exercice"+(all().length>1?"s":"")+" créé"+(all().length>1?"s":""):"Rien de prévu, tu composes"):THEME;
@@ -1321,7 +1359,7 @@ function startApp(PLAN,SESSION){
     leaving=true;hm_.classList.remove("anim");void hm_.offsetWidth;hm_.classList.add("out");setTimeout(function(){closeHome(id);if(then)then();},280);
   }
   function play(el){leaving=false;el.classList.remove("anim","out");void el.offsetWidth;el.classList.add("anim");el.hidden=false;el.scrollTop=0;document.body.classList.add("lock");}
-  $("goBtn").addEventListener("click",function(){unlock();wake();if(state.sub)newSession(false);leave("home");});
+  $("goBtn").addEventListener("click",function(){unlock();wake();leave("home");});
   $("freeBtn").addEventListener("click",function(){
     unlock();wake();
     // séance libre ↔ séance du jour, seulement si rien n'est en cours
@@ -1421,14 +1459,15 @@ function startApp(PLAN,SESSION){
       l.appendChild(mk("div","nm",dFmt(x.id,{weekday:"long",day:"numeric",month:"short"}).replace(/^./,function(c){return c.toUpperCase();})+(d.theme?" · "+String(d.theme):"")));
       l.appendChild(mk("div","sm",[nDone+" exercice"+(nDone>1?"s":""),d.dur?hm(+d.dur):null,d.motiv?"motivation "+d.motiv+"/5":null,d.sub?null:"non soumise"].filter(Boolean).join(" · ")));
       row.appendChild(l);row.appendChild(mk("span","st",d.diffAvg?fr(+d.diffAvg)+"/5":"—"));
-      row.addEventListener("click",function(){histOpen[x.id]=!open;renderHist();});
-      b.appendChild(row);
+      row.addEventListener("click",function(){if(Date.now()-(row._sw||0)<450)return;if(row.dataset.sw==="1"){closeSwipe();return;}histOpen[x.id]=!open;renderHist();});
+      var sw=mk("div","swr"+(open?" on":"")),del=btn("swdel","Supprimer",function(){askDelete(x);});
+      sw.appendChild(del);sw.appendChild(row);swipe(sw,row);b.appendChild(sw);
       if(open){
         var det=mk("div","hdet");
         ex.forEach(function(e){
           var st=d.ex&&d.ex[e.id];if(!st)return;var ds=doneSets(d,e.id);
           var w=mk("div","hex"+(st.skip?" sk":"")),t=mk("div","t");
-          t.appendChild(mk("span",null,e.name));if(st.diff)t.appendChild(mk("small",null,"difficulté "+st.diff+"/5"));w.appendChild(t);
+          t.appendChild(mk("span",null,e.name));if(st.diff)t.appendChild(mk("small",null,"difficulté "+st.diff+"/5"));else if(st.nr)t.appendChild(mk("small",null,"non noté"));w.appendChild(t);
           w.appendChild(mk("div","s",st.skip?"Passé":ds.length?ds.map(function(s){return setTxt(e,s);}).join("  ·  "):"Pas fait"));
           if(st.com)w.appendChild(mk("div","c",String(st.com)));
           det.appendChild(w);
@@ -1514,6 +1553,36 @@ function startApp(PLAN,SESSION){
     var lp=pts[pts.length-1];svg.appendChild(el("text",{x:X(pts.length-1),y:Y(lp.v)-8,"text-anchor":"end","class":"cv"},tick(lp.v)));
     box.appendChild(svg);
   }
+  // ---- glisser une séance vers la gauche : bouton Supprimer ----
+  var swOpen=null;
+  function closeSwipe(){if(swOpen){swOpen.style.transform="";swOpen.dataset.sw="";swOpen=null;}}
+  function swipe(wrap,row){
+    var x0=0,y0=0,dx=0,drag=false,id=null,W=96;
+    row.addEventListener("pointerdown",function(ev){if(swOpen&&swOpen!==row)closeSwipe();id=ev.pointerId;x0=ev.clientX;y0=ev.clientY;dx=0;drag=false;});
+    row.addEventListener("pointermove",function(ev){
+      if(ev.pointerId!==id)return;var mx=ev.clientX-x0,my=ev.clientY-y0;
+      if(!drag){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.2){drag=true;row.setPointerCapture(id);row.style.transition="none";}else return;}
+      var base=row.dataset.sw==="1"?-W:0;dx=Math.max(-W-40,Math.min(0,base+mx));row.style.transform="translateX("+dx+"px)";
+    });
+    function end(){if(id==null)return;id=null;row.style.transition="";
+      if(!drag)return;
+      if(dx<-W/2){row.style.transform="translateX("+(-W)+"px)";row.dataset.sw="1";swOpen=row;}else{row.style.transform="";row.dataset.sw="";if(swOpen===row)swOpen=null;}
+      row._sw=Date.now();drag=false;}
+    row.addEventListener("pointerup",end);row.addEventListener("pointercancel",end);
+  }
+  var delTarget=null;
+  function askDelete(x){delTarget=x;$("dlg3T").textContent="Supprimer la séance du "+dFmt(x.id,{weekday:"long",day:"numeric",month:"long"})+" ?";openDlg($("dlg3"));}
+  $("d3No").addEventListener("click",function(){closeDlg($("dlg3"));closeSwipe();});
+  $("dlg3").addEventListener("click",function(ev){if(ev.target===$("dlg3")){closeDlg($("dlg3"));closeSwipe();}});
+  $("d3Yes").addEventListener("click",function(){
+    var x=delTarget;delTarget=null;closeDlg($("dlg3"));if(!x)return;swOpen=null;
+    histDocs=histDocs.filter(function(y){return y.id!==x.id;});renderHist();
+    Store.remove("sessions/"+x.id+".json").catch(function(){}).then(function(){
+      try{localStorage.removeItem("carnet-salle-"+x.id);}catch(e){}
+      // séance affichée à l'écran supprimée : on repart d'une page propre
+      if(x.id===SESSION)location.reload();
+    });
+  });
   $("histBtn").addEventListener("click",openHist);
   $("histClose").addEventListener("click",closeHist);
 

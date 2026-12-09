@@ -72,6 +72,7 @@ var Store = (function () {
     if (busy[path]) return busy[path].then(function () { return pending(path) ? send(path) : true; });
     var o = outbox()[path]; if (!o) return Promise.resolve(true);
     var id = path.split("/").pop().replace(/\.json$/, "");
+    if (o.data === null) return del(path, o);
     function attempt(sha, retry) {
       var body = { message: (path.indexOf("plans/") === 0 ? "Plan " : "Séance ") + id,content: enc(JSON.stringify(o.data, null, 1) + "\n") };
       if (sha) body.sha = sha;
@@ -92,6 +93,28 @@ var Store = (function () {
     busy[path] = p.catch(function () {});
     return p;
   }
+  // suppression d'un fichier (séance) : DELETE avec son sha ; déjà absent = réussi
+  function del(path, o) {
+    function attempt(sha, retry) {
+      var go = sha ? Promise.resolve(sha) : api("GET", path).then(function (r) { return r ? r.sha : null; });
+      return go.then(function (s) {
+        if (!s) return true;
+        return api("DELETE", path, { message: "Suppression " + path.split("/").pop().replace(/\.json$/, ""), sha: s }).then(function () { return true; }, function (e) {
+          if (retry && (e.status === 409 || e.status === 422)) return attempt(null, false);
+          throw e;
+        });
+      });
+    }
+    var c = cache()[path];
+    var p = attempt(c ? c.sha : null, true).then(function () {
+      cacheSet(path, null);
+      var cur = outbox(); if (cur[path] && cur[path].v === o.v) { delete cur[path]; jset(K.out, cur); }
+      delete busy[path]; return true;
+    }, function (e) { delete busy[path]; throw e; });
+    busy[path] = p.catch(function () {});
+    return p;
+  }
+  function remove(path) { cacheSet(path, cache()[path] ? cache()[path].sha : null, null); return put(path, null); }
   function flushAll() {
     var keys = Object.keys(outbox()), p = Promise.resolve(), sent = 0;
     keys.forEach(function (k) { p = p.then(function () { return send(k).then(function () { sent++; }, function () {}); }); });
@@ -102,7 +125,8 @@ var Store = (function () {
   function local(includeOut) {
     var c = cache(), o = outbox(), m = {};
     Object.keys(c).forEach(function (k) { if (k.indexOf("sessions/") === 0) m[k] = c[k].data; });
-    if (includeOut) Object.keys(o).forEach(function (k) { if (k.indexOf("sessions/") === 0) m[k] = o[k].data; });
+    if (includeOut) Object.keys(o).forEach(function (k) { if (k.indexOf("sessions/") === 0) { if (o[k].data === null) delete m[k]; else m[k] = o[k].data; } });
+    Object.keys(m).forEach(function (k) { if (m[k] === null) delete m[k]; });
     return Object.keys(m).map(function (k) { return { id: k.slice(9).replace(/\.json$/, ""), d: m[k] || {} }; });
   }
   // toutes les séances du dépôt ; ne retélécharge que les fichiers modifiés
@@ -190,7 +214,7 @@ var Store = (function () {
   }
 
   return {
-    cfg: cfg, setCfg: setCfg, get: get, put: put, flushAll: flushAll, listSessions: listSessions,
+    cfg: cfg, setCfg: setCfg, get: get, put: put, remove: remove, flushAll: flushAll, listSessions: listSessions,
     local: local, outboxCount: function () { return Object.keys(outbox()).length; },
     status: status, markCurrent: markCurrent, test: test, boot: boot, ymd: ymd
   };
