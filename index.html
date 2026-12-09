@@ -23,7 +23,7 @@
   --dusk1:#2A1433; --dusk2:#5B1E3A; --dusk3:#B8402A; --bar:rgba(249,249,249,.86); --nav:rgba(242,242,247,.86);
   --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-  --tabh:calc(56px + env(safe-area-inset-bottom,0px)); color-scheme:light;
+  --tabgap:max(calc(env(safe-area-inset-bottom,0px) - 10px),12px); --tabh:calc(64px + var(--tabgap) + 6px); color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#000000; --surface:#1C1C1E; --surface2:rgba(118,118,128,.24); --ink:#FFFFFF; --ink2:#EBEBF5; --muted:rgba(235,235,245,.6);
@@ -329,13 +329,14 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#flash.go{animation:fl .6s ease-out 1}}
 
 /* ---- barre d'onglets ---- */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;height:var(--tabh);padding:6px max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px));
-  display:grid;grid-template-columns:repeat(3,1fr);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
-.tabs button{border:0;background:none;color:#8E8E93;font:500 10px var(--sys);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;padding:0}
+.tabs{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--tabgap);z-index:60;height:64px;padding:6px;
+  max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:32px;background:var(--bar);
+  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--line),0 8px 28px rgba(0,0,0,.12)}
+.tabs button{border:0;background:none;color:#8E8E93;font:600 10px var(--sys);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;position:relative;padding:0;border-radius:26px;transition:background .2s,color .2s}
 .tabs button:active{transform:none;opacity:.6}
-.tabs svg{width:28px;height:28px}
-.tabs button.on{color:var(--accent)}
-.tabs button.warn::after{content:"";position:absolute;top:1px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 2px var(--bar)}
+.tabs svg{width:26px;height:26px}
+.tabs button.on{color:var(--accent);background:var(--surface2)}
+.tabs button.warn::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 2px var(--bar)}
 
 /* ---- historique et réglages : écrans plein, grand titre ---- */
 .hist{position:fixed;inset:0;z-index:55;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden;
@@ -392,8 +393,10 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .adur{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center}
 .set .adur input{text-align:center;font:600 22px var(--round)}
 .adur span{color:var(--muted);font:400 17px var(--sys)}
-.set .abtn{flex-direction:column;gap:8px;margin:14px 0 8px}
-.set .abtn button{width:100%}
+.set .abtn{flex-direction:column;gap:10px;margin:18px 0 8px}
+.set .abtn button{flex:none;width:100%;height:56px;border-radius:16px;font:600 18px var(--sys)}
+.set .card{padding-top:11px}
+.set .card>.scale:first-child{margin-top:0}
 #aRun.run{background:var(--accent);color:#fff}
 .wk i.act{background:none;color:#30A46C}
 .wk i.act svg{display:block;width:24px;height:24px}
