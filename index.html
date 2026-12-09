@@ -570,6 +570,8 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 <script>
 function startApp(PLAN,SESSION){
   var KEY="carnet-salle-"+SESSION;
+  // défini tout en haut : l'accueil peut s'afficher avant la fin du démarrage
+  var ACTS={marche:{label:"Marche",ic:"i-walk",col:"#30A46C"},velo:{label:"Vélo extérieur",ic:"i-bike",col:"#2F80C8"},autre:{label:"Autre activité",ic:"i-other",col:"#8E5BD0"}};
   // kind : kg = charge + reps ; bw = reps seules ; time = durée (unit)
   // grp : deux exercices du même grp = superset (fiches côte à côte, on glisse)
   // rest : repos après la série ; 0 sur le 1er d'un superset = on enchaîne sur le 2e
@@ -1664,7 +1666,7 @@ function startApp(PLAN,SESSION){
   $("histClose").addEventListener("click",closeHist);
 
   merge(localLoad());$("notes").value=state.notes;render();
-  if(!state.start||state.sub)showHome();
+  if(!state.start||state.sub){try{showHome();}catch(e){console.error(e);}}
   paintStatus();
   // séance déjà sur GitHub (autre appareil, ou reprise) : on garde la version la plus récente
   Store.get("sessions/"+SESSION+".json").then(function(remote){
@@ -1675,7 +1677,6 @@ function startApp(PLAN,SESSION){
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine)Store.flushAll().then(paintStatus);});
 
   // ---- activités (marche, vélo, autre) : une fiche simple, enregistrée à côté des séances ----
-  var ACTS={marche:{label:"Marche",ic:"i-walk",col:"#30A46C"},velo:{label:"Vélo extérieur",ic:"i-bike",col:"#2F80C8"},autre:{label:"Autre activité",ic:"i-other",col:"#8E5BD0"}};
   function isAct(d){return !!d&&d.kind==="act";}
   function actOf(d){return ACTS[d&&d.act]||ACTS.autre;}
   function durTxt(ms){var m=Math.round(ms/60000);return m<60?m+" min":hm(ms);}
