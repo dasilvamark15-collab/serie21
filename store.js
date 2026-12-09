@@ -154,6 +154,7 @@ var Store = (function () {
   // séance en cours (pour la retrouver après minuit ou un redémarrage)
   function markCurrent(session, planDate, st) {
     if (st && st.start && !st.sub) jset(K.cur, { s: session, p: planDate }); else if ((jget(K.cur, {}) || {}).s === session) LS.removeItem(K.cur);
+    jset("serie21-last", { s: session, p: planDate }); // dernière séance ouverte (2e séance du jour, etc.)
   }
 
   function test() {
@@ -167,21 +168,24 @@ var Store = (function () {
       var st = jget("carnet-salle-" + cur.s, null);
       if (st && st.start && !st.sub) { session = cur.s; planDate = cur.p || null; }
     }
+    // 2e séance du jour (2026-12-09-2…) : on rouvre la dernière, pas la première
+    var last = jget("serie21-last", null);
+    if (!planDate && last && last.s && last.s !== today && last.s.slice(0, 10) === today && LS.getItem("carnet-salle-" + last.s)) session = last.s;
     function go(plan) {
       if (started) return; started = true;
       Store.session = session; Store.planDate = plan && plan.date || null;
       start(plan, session);
     }
     if (planDate) { go(cachedPlan(planDate)); return; }
-    var cached = cachedPlanFor(session);
+    var day = session.slice(0, 10), cached = cachedPlanFor(day);
     if (cached) go(cached);
-    else setTimeout(function () { go(cachedPlanFor(session)); }, 6000);
-    loadPlan(session).then(function (plan) {
+    else setTimeout(function () { go(cachedPlanFor(day)); }, 6000);
+    loadPlan(day).then(function (plan) {
       if (!started) { go(plan); return; }
       // plan modifié depuis la dernière ouverture : on recharge si la séance n'a pas commencé
       var st = jget("carnet-salle-" + session, null);
       if (JSON.stringify(plan) !== JSON.stringify(cached) && !(st && st.start)) location.reload();
-    }, function () { go(cachedPlanFor(session)); });
+    }, function () { go(cachedPlanFor(day)); });
     flushAll();
   }
 

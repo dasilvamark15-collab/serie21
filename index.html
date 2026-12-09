@@ -1109,7 +1109,16 @@ function startApp(PLAN,SESSION){
     try{localStorage.setItem("serie21-histo",JSON.stringify(hh.slice(-30)));}catch(e){}
     showFin();
   }
+  // une séance soumise n'est jamais écrasée : la suivante prend sa propre clé (2026-12-09, puis 2026-12-09-2, -3…)
+  function freshKey(){
+    var day=Store.ymd(new Date()),ids={};Store.local(true).forEach(function(x){ids[x.id]=1;});ids[SESSION]=1;
+    function used(k){return ids[k]||localStorage.getItem("carnet-salle-"+k);}
+    if(!used(day))return day;
+    for(var n=2;;n++)if(!used(day+"-"+n))return day+"-"+n;
+  }
+  function switchKey(){SESSION=freshKey();KEY="carnet-salle-"+SESSION;Store.session=SESSION;}
   function newSession(free){
+    if(state.sub)switchKey();
     state={ex:{},extra:[],notes:"",sub:0,t:0,motiv:0,diffAvg:0,plan:[],start:0,dur:0,order:[],cur:null,free:!!free,groups:{},unlinked:[]};
     cancelNext();openCom={};openNote={};openHow={};slideIdx={};errDiff={};errKg=null;errMotiv=false;lastOpen=null;
     ensure();$("notes").value="";hideRest();save();render();
@@ -1217,6 +1226,7 @@ function startApp(PLAN,SESSION){
   // réinitialiser : confirmation, remise à zéro, retour à l'accueil animé
   $("dlgYes").addEventListener("click",function(){closeDlg(dlg,doReset);});
   function doReset(){
+    if(state.sub){newSession(state.free);showHome();return;}
     state.ex={};state.extra=[];state.notes="";state.sub=0;state.motiv=0;state.start=0;state.dur=0;state.order=[];state.cur=null;state.groups={};state.unlinked=[];errDiff={};errKg=null;errMotiv=false;if(state.free){$("addForm").hidden=false;$("addBtn").hidden=true;}
     cancelNext();openCom={};openNote={};openHow={};slideIdx={};lastOpen=null;ensure();$("notes").value="";hideRest();save();render();window.scrollTo(0,0);
     showHome();
