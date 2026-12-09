@@ -53,9 +53,11 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -16px
 .top .logo{width:30px;height:30px;flex:none;cursor:pointer}
 h1{font:700 22px/1.15 var(--sys);letter-spacing:.005em;margin:0;text-wrap:balance}
 .sub{color:var(--muted);font-size:13px;margin-top:2px;display:flex;justify-content:space-between;gap:8px}
-.hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:10px}
-.hbtns{display:flex;gap:2px}
-.hbtns .tb{background:none;color:var(--accent);font:400 17px var(--sys);padding:0 8px;height:36px}
+.hrow{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+.navb{display:flex;justify-content:space-between;align-items:center;margin:-4px -8px 6px}
+.navb .tb{background:none;color:var(--accent);font:400 17px var(--sys);padding:0 8px;height:40px;min-width:44px;display:flex;align-items:center;gap:6px}
+.navb .back svg{width:12px;height:20px}
+.navb #orgBtn.on{font-weight:600}
 #clock{font:700 34px/1 var(--round);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #clock small{font:400 15px var(--sys);color:var(--muted);letter-spacing:0;margin-right:6px}
 #clock.idle{font:400 15px var(--sys);color:var(--muted)}
@@ -415,9 +417,10 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 </defs></svg>
 <div class="wrap">
   <header id="hdr">
+    <div class="navb"><button class="tb back" id="homeBtn" type="button" aria-label="Retour à l'accueil"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button><button class="tb" id="orgBtn" type="button">Organiser</button></div>
     <div class="top"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" style="color:var(--accent)"><use href="#sun"/></svg><div><h1 id="title"></h1>
     <div class="sub"><span id="subDate"></span><span class="status" id="status"></span></div></div></div>
-    <div class="hrow"><span id="clock" class="idle"></span><span class="hbtns"><button class="tb" id="homeBtn" type="button">Accueil</button><button class="tb" id="orgBtn" type="button">Organiser</button></span></div>
+    <div class="hrow"><span id="clock" class="idle"></span></div>
     <div class="bar"><i id="prog"></i></div>
   </header>
   <p class="draft" id="draftP" hidden></p>
@@ -1453,6 +1456,8 @@ function startApp(PLAN,SESSION){
     return vs.length?{v:avg(vs),u:e.kind==="time"?"durée":"reps"}:null;
   }
   function openHist(){
+    // déjà sur l'historique : on replie tout et on remonte en haut
+    if(!$("hist").hidden){histOpen={};closeSwipe();renderHist();$("hist").scrollTop=0;return;}
     var h=$("hist");h.hidden=false;h.scrollTop=0;document.body.classList.add("lock");
     var b=$("histBody");b.textContent="";b.appendChild(mk("p","hempty","Chargement…"));
     var t=setTimeout(function(){if(!histDocs.length&&!actDocs.length){b.textContent="";b.appendChild(mk("p","hempty","Historique indisponible pour l'instant (pas de réseau ni de copie locale)."));}},10000);
@@ -1764,7 +1769,11 @@ function startApp(PLAN,SESSION){
   function tabOn(t){["tabSeance","histBtn","setBtn"].forEach(function(id){$(id).classList.toggle("on",id==={seance:"tabSeance",hist:"histBtn",set:"setBtn"}[t]);});}
   $("tabSeance").addEventListener("click",function(){
     if(!$("hist").hidden)closeHist();if(!$("set").hidden)closeSet();if(!$("act").hidden)closeAct();tabOn("seance");
-    if($("home").hidden&&$("fin").hidden)window.scrollTo({top:0,behavior:"smooth"});
+    // l'onglet Séance ramène toujours à l'accueil (Aujourd'hui) ; déjà dessus : on remonte en haut
+    if(organize){organize=false;render();}
+    if(!$("home").hidden){$("home").scrollTop=0;return;}
+    if(!$("fin").hidden){$("fin").hidden=true;}
+    showHome();
   });
   $("histBtn").addEventListener("click",function(){if(!$("set").hidden)closeSet();if(!$("act").hidden)closeAct();tabOn("hist");});
   $("setBtn").addEventListener("click",function(){if(!$("hist").hidden)closeHist();if(!$("act").hidden)closeAct();tabOn("set");});
@@ -1773,7 +1782,7 @@ function startApp(PLAN,SESSION){
   function paintSet(){var c=Store.cfg(),n=Store.outboxCount();
     $("setBtn").classList.toggle("warn",!c.token);
     $("sOut").textContent=n?n+" séance"+(n>1?"s":"")+" en attente d'envoi.":"Tout est envoyé.";}
-  function openSet(){var c=Store.cfg();$("sTok").value=c.token;$("sRepo").value=c.repo;$("sMsg").textContent="";$("sMsg").className="msg";paintSet();
+  function openSet(){if(!$("set").hidden){$("set").scrollTop=0;return;}var c=Store.cfg();$("sTok").value=c.token;$("sRepo").value=c.repo;$("sMsg").textContent="";$("sMsg").className="msg";paintSet();
     var s=$("set");s.hidden=false;s.scrollTop=0;document.body.classList.add("lock");}
   function closeSet(){$("set").hidden=true;if($("home").hidden&&$("fin").hidden)document.body.classList.remove("lock");}
   function msg(t,ok){var m=$("sMsg");m.textContent=t;m.className="msg "+(ok?"ok":"bad");}
