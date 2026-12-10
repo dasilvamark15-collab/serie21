@@ -348,8 +348,8 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .tabs button.on,.tabs button.hov{color:var(--accent)}
 .tabs button{z-index:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tabs{touch-action:none}
-.tpill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 20px) / 3);z-index:0;pointer-events:none;
-  transform:translate3d(var(--px,0px),0,0);transition:transform .42s cubic-bezier(.3,1.35,.45,1)}
+.tpill{position:absolute;top:0;left:0;width:var(--pw,0px);height:var(--ph,0px);z-index:0;pointer-events:none;
+  transform:translate3d(var(--px,0px),var(--py,0px),0);transition:transform .42s cubic-bezier(.3,1.35,.45,1)}
 .tpill.drag{transition:none}
 .tpill i{position:absolute;inset:0;border-radius:26px;background:var(--gl-pill);
   box-shadow:inset 0 1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 2px 8px rgba(0,0,0,.08);
@@ -1827,16 +1827,28 @@ function startApp(PLAN,SESSION){
   (function(){
     var nav=document.querySelector(".tabs"),pill=nav.querySelector(".tpill"),btns=[$("tabSeance"),$("histBtn"),$("setBtn")];
     var down=null,drag=false,mute=0,cur=-1;
-    function x0(b){return b.offsetLeft-6;}
+    // géométrie mesurée à l'écran : l'ovale prend exactement la taille et la place du bouton
+    // décalage entre le coin de la barre et l'origine de l'ovale, mesuré une fois (animation coupée)
+    var dx=0,dy=0,ox=0,oy=0;
+    function calib(){var had=pill.classList.contains("drag");pill.classList.add("drag");
+      var pr=pill.getBoundingClientRect(),nr=nav.getBoundingClientRect(),cs=getComputedStyle(pill);
+      dx=pr.left-nr.left-(parseFloat(cs.getPropertyValue("--px"))||0);dy=pr.top-nr.top-(parseFloat(cs.getPropertyValue("--py"))||0);
+      if(!had)pill.classList.remove("drag");}
+    function origin(){var nr=nav.getBoundingClientRect();ox=nr.left+dx;oy=nr.top+dy;}
+    function x0(b){return b.getBoundingClientRect().left-ox;}
     function onIdx(){for(var i=0;i<3;i++)if(btns[i].classList.contains("on"))return i;return 0;}
-    function place(){if(!drag)pill.style.setProperty("--px",x0(btns[onIdx()])+"px");}
+    function place(){if(drag)return;origin();var b=btns[onIdx()],br=b.getBoundingClientRect();
+      pill.style.setProperty("--pw",br.width+"px");pill.style.setProperty("--ph",br.height+"px");
+      pill.style.setProperty("--py",(br.top-oy)+"px");pill.style.setProperty("--px",x0(b)+"px");}
     function near(px){var best=0,d=1e9;btns.forEach(function(b,i){var c=Math.abs(x0(b)-px);if(c<d){d=c;best=i;}});return best;}
     function hov(i){btns.forEach(function(b,j){b.classList.toggle("hov",j===i&&!b.classList.contains("on"));});}
     btns.forEach(function(b){new MutationObserver(place).observe(b,{attributes:true,attributeFilter:["class"]});});
-    window.addEventListener("resize",place);place();
+    window.addEventListener("resize",function(){calib();place();});window.addEventListener("orientationchange",function(){setTimeout(function(){calib();place();},300);});
+    pill.classList.add("drag");calib();place();requestAnimationFrame(function(){place();pill.classList.remove("drag");});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
     nav.addEventListener("pointerdown",function(e){
-      var w=pill.offsetWidth,r=nav.getBoundingClientRect();
-      down={x:e.clientX,id:e.pointerId,off:e.clientX-r.left-6-x0(btns[onIdx()])};
+      origin();var w=pill.offsetWidth;
+      down={x:e.clientX,id:e.pointerId,off:e.clientX-ox-x0(btns[onIdx()])};
       // on n'attrape la pastille que si l'appui est dessus ; ailleurs, simple appui
       down.grab=down.off>=-8&&down.off<=w+8;
       if(down.grab)pill.classList.add("big");
@@ -1846,8 +1858,8 @@ function startApp(PLAN,SESSION){
       if(!drag&&Math.abs(e.clientX-down.x)<6)return;
       if(!drag){try{nav.setPointerCapture(e.pointerId);}catch(_){}}
       drag=true;pill.classList.add("drag");
-      var r=nav.getBoundingClientRect(),max=x0(btns[2]),px=e.clientX-r.left-6-down.off;
-      px=Math.max(-6,Math.min(max+6,px));pill.style.setProperty("--px",px+"px");cur=near(px);hov(cur);
+      var min=x0(btns[0]),max=x0(btns[2]),px=e.clientX-ox-down.off;
+      px=Math.max(min-6,Math.min(max+6,px));pill.style.setProperty("--px",px+"px");cur=near(px);hov(cur);
     });
     function end(e){
       if(!down)return;var was=drag;down=null;drag=false;
