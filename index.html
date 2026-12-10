@@ -356,7 +356,7 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .tpill i{position:absolute;inset:0;border-radius:26px;transform-origin:50% 50%;transform:scale(1);will-change:transform;background:var(--gl-pill);
   box-shadow:inset 0 1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 2px 8px rgba(0,0,0,.08);
   transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s,background .3s}
-.tpill.press i{transform:scale(1.1,1.14);background:var(--gl-pill-big);
+.tpill.press i{transform:scale(var(--sx,1.06),1.14);background:var(--gl-pill-big);
   box-shadow:inset 0 1.5px 0 var(--gl-pill-hi),inset 0 -1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 8px 22px rgba(0,0,0,.18)}
 @media (prefers-reduced-motion:reduce){.tpill,.tpill i{transition:none}}
 .tabs button.warn::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 2px var(--bar)}
@@ -1838,14 +1838,14 @@ function startApp(PLAN,SESSION){
     nav.addEventListener("pointerdown",function(e){
       var pr=pill.getBoundingClientRect();
       down={x:e.clientX,id:e.pointerId,i:onIdx(),grab:e.clientX>=pr.left-8&&e.clientX<=pr.right+8};
-      if(down.grab)pill.classList.add("press");
+      if(down.grab){var w=pill.offsetWidth,h=pill.offsetHeight;if(w>0)pill.style.setProperty("--sx",(1+.14*h/w).toFixed(4));pill.classList.add("press");}
     });
     nav.addEventListener("pointermove",function(e){
       if(!down||!down.grab||e.pointerId!==down.id)return;
       if(!drag&&Math.abs(e.clientX-down.x)<6)return;
       if(!drag){try{nav.setPointerCapture(e.pointerId);}catch(_){}}
       drag=true;pill.classList.add("drag");
-      var st=pill.offsetWidth+4,base=down.i*st,pos=Math.max(-6,Math.min(2*st+6,base+e.clientX-down.x));
+      var st=pill.getBoundingClientRect().width+4,base=down.i*st,pos=Math.max(0,Math.min(2*st,base+e.clientX-down.x));
       pill.style.setProperty("--dx",(pos-base)+"px");cur=Math.max(0,Math.min(2,Math.round(pos/st)));hov(cur);
     });
     function end(){
