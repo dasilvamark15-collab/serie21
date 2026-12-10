@@ -330,12 +330,22 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 
 /* ---- barre d'onglets ---- */
 .tabs{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--tabgap);z-index:60;height:64px;padding:6px;
-  max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:32px;background:var(--bar);
-  -webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--line),0 8px 28px rgba(0,0,0,.12)}
+  max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:32px;isolation:isolate;
+  background:linear-gradient(180deg,var(--glass1),var(--glass2));
+  -webkit-backdrop-filter:blur(14px) saturate(200%) brightness(1.06);backdrop-filter:blur(14px) saturate(200%) brightness(1.06);
+  box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 var(--gl-lo),inset 0 0 0 .5px var(--gl-edge),0 10px 30px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08)}
+.tabs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 90% at 18% -20%,var(--gl-shine),transparent 55%),radial-gradient(80% 70% at 100% 130%,var(--gl-shine2),transparent 60%)}
+:root{--glass1:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.32);--gl-hi:rgba(255,255,255,.95);--gl-lo:rgba(255,255,255,.35);--gl-edge:rgba(0,0,0,.08);
+  --gl-shine:rgba(255,255,255,.7);--gl-shine2:rgba(255,255,255,.35);--gl-pill:rgba(255,255,255,.6);--gl-pill-hi:rgba(255,255,255,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass1:rgba(60,60,66,.45);--glass2:rgba(30,30,34,.38);--gl-hi:rgba(255,255,255,.22);--gl-lo:rgba(255,255,255,.06);--gl-edge:rgba(255,255,255,.1);
+  --gl-shine:rgba(255,255,255,.14);--gl-shine2:rgba(255,255,255,.06);--gl-pill:rgba(255,255,255,.14);--gl-pill-hi:rgba(255,255,255,.3)}}
+:root[data-theme="dark"]{--glass1:rgba(60,60,66,.45);--glass2:rgba(30,30,34,.38);--gl-hi:rgba(255,255,255,.22);--gl-lo:rgba(255,255,255,.06);--gl-edge:rgba(255,255,255,.1);
+  --gl-shine:rgba(255,255,255,.14);--gl-shine2:rgba(255,255,255,.06);--gl-pill:rgba(255,255,255,.14);--gl-pill-hi:rgba(255,255,255,.3)}
 .tabs button{border:0;background:none;color:#8E8E93;font:600 10px var(--sys);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;position:relative;padding:0;border-radius:26px;transition:background .2s,color .2s}
 .tabs button:active{transform:none;opacity:.6}
 .tabs svg{width:26px;height:26px}
-.tabs button.on{color:var(--accent);background:var(--surface2)}
+.tabs button.on{color:var(--accent);background:var(--gl-pill);box-shadow:inset 0 1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 2px 8px rgba(0,0,0,.08)}
 .tabs button.warn::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 2px var(--bar)}
 
 /* ---- historique et réglages : écrans plein, grand titre ---- */
