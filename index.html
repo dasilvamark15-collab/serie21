@@ -343,9 +343,21 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 :root[data-theme="dark"]{--glass1:rgba(60,60,66,.45);--glass2:rgba(30,30,34,.38);--gl-hi:rgba(255,255,255,.22);--gl-lo:rgba(255,255,255,.06);--gl-edge:rgba(255,255,255,.1);
   --gl-shine:rgba(255,255,255,.14);--gl-shine2:rgba(255,255,255,.06);--gl-pill:rgba(255,255,255,.14);--gl-pill-hi:rgba(255,255,255,.3)}
 .tabs button{border:0;background:none;color:#8E8E93;font:600 10px var(--sys);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;position:relative;padding:0;border-radius:26px;transition:background .2s,color .2s}
-.tabs button:active{transform:none;opacity:.6}
+.tabs button:active{transform:none}
 .tabs svg{width:26px;height:26px}
-.tabs button.on{color:var(--accent);background:var(--gl-pill);box-shadow:inset 0 1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 2px 8px rgba(0,0,0,.08)}
+.tabs button.on,.tabs button.hov{color:var(--accent)}
+.tabs button{z-index:1;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tabs{touch-action:none}
+.tpill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 20px) / 3);z-index:0;pointer-events:none;
+  transform:translate3d(var(--px,0px),0,0);transition:transform .42s cubic-bezier(.3,1.35,.45,1)}
+.tpill.drag{transition:none}
+.tpill i{position:absolute;inset:0;border-radius:26px;background:var(--gl-pill);
+  box-shadow:inset 0 1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 2px 8px rgba(0,0,0,.08);
+  transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s,background .3s}
+.tpill.big i{transform:scale(1.16,1.22);background:var(--gl-pill-big);
+  -webkit-backdrop-filter:blur(6px) saturate(160%) brightness(1.08);backdrop-filter:blur(6px) saturate(160%) brightness(1.08);
+  box-shadow:inset 0 1.5px 0 var(--gl-pill-hi),inset 0 -1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 8px 22px rgba(0,0,0,.18)}
+@media (prefers-reduced-motion:reduce){.tpill,.tpill i{transition:none}}
 .tabs button.warn::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 2px var(--bar)}
 
 /* ---- historique et réglages : écrans plein, grand titre ---- */
@@ -430,9 +442,9 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
 .box{background:linear-gradient(180deg,var(--glass1),var(--glass2)),var(--gl-box);
   -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
   box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 0 0 .5px var(--gl-edge),0 20px 50px rgba(0,0,0,.25)}
-:root{--gl-box:rgba(255,255,255,.55)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl-box:rgba(28,28,30,.55)}}
-:root[data-theme="dark"]{--gl-box:rgba(28,28,30,.55)}
+:root{--gl-box:rgba(255,255,255,.55);--gl-pill-big:rgba(255,255,255,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl-box:rgba(28,28,30,.55);--gl-pill-big:rgba(255,255,255,.1)}}
+:root[data-theme="dark"]{--gl-box:rgba(28,28,30,.55);--gl-pill-big:rgba(255,255,255,.1)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <mask id="stripes"><rect width="40" height="40" fill="#fff"/><rect y="20.5" width="40" height="2" fill="#000"/><rect y="25.6" width="40" height="2.6" fill="#000"/><rect y="31.2" width="40" height="3.2" fill="#000"/></mask>
@@ -549,7 +561,7 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
   </section>
 </div></section>
 
-<nav class="tabs" aria-label="Navigation">
+<nav class="tabs" aria-label="Navigation"><span class="tpill" aria-hidden="true"><i></i></span>
   <button type="button" id="tabSeance" class="on"><svg aria-hidden="true"><use href="#i-seance"/></svg>Séance</button>
   <button type="button" id="histBtn"><svg aria-hidden="true"><use href="#i-hist"/></svg>Historique</button>
   <button type="button" id="setBtn"><svg aria-hidden="true"><use href="#i-set"/></svg>Réglages</button>
@@ -1810,6 +1822,42 @@ function startApp(PLAN,SESSION){
   $("histBtn").addEventListener("click",function(){if(!$("set").hidden)closeSet();if(!$("act").hidden)closeAct();tabOn("hist");});
   $("setBtn").addEventListener("click",function(){if(!$("hist").hidden)closeHist();if(!$("act").hidden)closeAct();tabOn("set");});
 
+
+  // ---- pastille glissante des onglets (façon iOS) ----
+  (function(){
+    var nav=document.querySelector(".tabs"),pill=nav.querySelector(".tpill"),btns=[$("tabSeance"),$("histBtn"),$("setBtn")];
+    var down=null,drag=false,mute=0,cur=-1;
+    function x0(b){return b.offsetLeft-6;}
+    function onIdx(){for(var i=0;i<3;i++)if(btns[i].classList.contains("on"))return i;return 0;}
+    function place(){if(!drag)pill.style.setProperty("--px",x0(btns[onIdx()])+"px");}
+    function near(px){var best=0,d=1e9;btns.forEach(function(b,i){var c=Math.abs(x0(b)-px);if(c<d){d=c;best=i;}});return best;}
+    function hov(i){btns.forEach(function(b,j){b.classList.toggle("hov",j===i&&!b.classList.contains("on"));});}
+    btns.forEach(function(b){new MutationObserver(place).observe(b,{attributes:true,attributeFilter:["class"]});});
+    window.addEventListener("resize",place);place();
+    nav.addEventListener("pointerdown",function(e){
+      var w=pill.offsetWidth,r=nav.getBoundingClientRect();
+      down={x:e.clientX,id:e.pointerId,off:e.clientX-r.left-6-x0(btns[onIdx()])};
+      // on n'attrape la pastille que si l'appui est dessus ; ailleurs, simple appui
+      down.grab=down.off>=-8&&down.off<=w+8;
+      if(down.grab)pill.classList.add("big");
+    });
+    nav.addEventListener("pointermove",function(e){
+      if(!down||!down.grab||e.pointerId!==down.id)return;
+      if(!drag&&Math.abs(e.clientX-down.x)<6)return;
+      if(!drag){try{nav.setPointerCapture(e.pointerId);}catch(_){}}
+      drag=true;pill.classList.add("drag");
+      var r=nav.getBoundingClientRect(),max=x0(btns[2]),px=e.clientX-r.left-6-down.off;
+      px=Math.max(-6,Math.min(max+6,px));pill.style.setProperty("--px",px+"px");cur=near(px);hov(cur);
+    });
+    function end(e){
+      if(!down)return;var was=drag;down=null;drag=false;
+      pill.classList.remove("drag","big");hov(-1);
+      if(was){mute=Date.now()+450;var t=btns[cur];place();if(t&&!t.classList.contains("on"))t.click();}
+    }
+    nav.addEventListener("pointerup",end);nav.addEventListener("pointercancel",end);
+    // après un glissement, on ignore le clic natif que le navigateur envoie au relâchement
+    nav.addEventListener("click",function(e){if(e.isTrusted&&Date.now()<mute){e.stopPropagation();e.preventDefault();mute=0;}},true);
+  })();
   // ---- réglages ----
   function paintSet(){var c=Store.cfg(),n=Store.outboxCount();
     $("setBtn").classList.toggle("warn",!c.token);
