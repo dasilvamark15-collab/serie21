@@ -353,11 +353,10 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .tpill{position:relative;grid-row:1;grid-column:1;align-self:stretch;justify-self:stretch;z-index:0;pointer-events:none;
   transform:translate3d(calc(var(--i,0) * (100% + 4px) + var(--dx,0px)),0,0);transition:transform .42s cubic-bezier(.3,1.35,.45,1)}
 .tpill.drag{transition:none}
-.tpill i{position:absolute;inset:0;border-radius:26px;background:var(--gl-pill);
+.tpill i{position:absolute;inset:0;border-radius:26px;transform-origin:50% 50%;transform:scale(1);will-change:transform;background:var(--gl-pill);
   box-shadow:inset 0 1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 2px 8px rgba(0,0,0,.08);
   transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s,background .3s}
-.tpill.big i{transform:scale(1.1,1.14);background:var(--gl-pill-big);
-  -webkit-backdrop-filter:blur(6px) saturate(160%) brightness(1.08);backdrop-filter:blur(6px) saturate(160%) brightness(1.08);
+.tpill.press i{transform:scale(1.1,1.14);background:var(--gl-pill-big);
   box-shadow:inset 0 1.5px 0 var(--gl-pill-hi),inset 0 -1px 0 var(--gl-pill-hi),inset 0 0 0 .5px var(--gl-edge),0 8px 22px rgba(0,0,0,.18)}
 @media (prefers-reduced-motion:reduce){.tpill,.tpill i{transition:none}}
 .tabs button.warn::after{content:"";position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 0 2px var(--bar)}
@@ -444,9 +443,9 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
 .box{background:linear-gradient(180deg,var(--glass1),var(--glass2)),var(--gl-box);
   -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
   box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 0 0 .5px var(--gl-edge),0 20px 50px rgba(0,0,0,.25)}
-:root{--gl-box:rgba(255,255,255,.55);--gl-pill-big:rgba(255,255,255,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl-box:rgba(28,28,30,.55);--gl-pill-big:rgba(255,255,255,.1)}}
-:root[data-theme="dark"]{--gl-box:rgba(28,28,30,.55);--gl-pill-big:rgba(255,255,255,.1)}
+:root{--gl-box:rgba(255,255,255,.55);--gl-pill-big:rgba(255,255,255,.8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gl-box:rgba(28,28,30,.55);--gl-pill-big:rgba(255,255,255,.2)}}
+:root[data-theme="dark"]{--gl-box:rgba(28,28,30,.55);--gl-pill-big:rgba(255,255,255,.2)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <mask id="stripes"><rect width="40" height="40" fill="#fff"/><rect y="20.5" width="40" height="2" fill="#000"/><rect y="25.6" width="40" height="2.6" fill="#000"/><rect y="31.2" width="40" height="3.2" fill="#000"/></mask>
@@ -1839,7 +1838,7 @@ function startApp(PLAN,SESSION){
     nav.addEventListener("pointerdown",function(e){
       var pr=pill.getBoundingClientRect();
       down={x:e.clientX,id:e.pointerId,i:onIdx(),grab:e.clientX>=pr.left-8&&e.clientX<=pr.right+8};
-      if(down.grab)pill.classList.add("big");
+      if(down.grab)pill.classList.add("press");
     });
     nav.addEventListener("pointermove",function(e){
       if(!down||!down.grab||e.pointerId!==down.id)return;
@@ -1851,7 +1850,7 @@ function startApp(PLAN,SESSION){
     });
     function end(){
       if(!down)return;var was=drag;down=null;drag=false;
-      pill.classList.remove("drag","big");hov(-1);
+      pill.classList.remove("drag","press");hov(-1);
       if(was){mute=Date.now()+450;var t=btns[cur];if(t&&!t.classList.contains("on"))t.click();place();}
     }
     nav.addEventListener("pointerup",end);nav.addEventListener("pointercancel",end);
