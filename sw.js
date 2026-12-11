@@ -2,7 +2,7 @@
    - appli : réseau d'abord (chaque déploiement arrive dès qu'il y a du réseau), cache en secours hors ligne ;
    - polices Google : cache d'abord ;
    - API GitHub : jamais interceptée (gérée par store.js). */
-var CACHE = "serie21-app-v18", FONTS = "serie21-fonts-v1";
+var CACHE = "serie21-app-v19", FONTS = "serie21-fonts-v1";
 var SHELL = ["./", "index.html", "store.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/splash-1320x2868-v2.png"];
 
 self.addEventListener("install", function (e) {
