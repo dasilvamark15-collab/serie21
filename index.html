@@ -325,6 +325,16 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 @keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
 @keyframes up{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fade{to{opacity:0;transform:scale(.985)}}
+.poster#home{overscroll-behavior-y:contain}
+/* tirer pour rafraîchir (accueil) : la flèche tourne avec le geste, s'arme au seuil, part au relâchement */
+.ptr{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);width:30px;height:30px;margin-left:-15px;color:var(--muted);opacity:0;pointer-events:none;z-index:2}
+.ptr svg{display:block;width:30px;height:30px}
+.ptr .hd{opacity:0;transition:opacity .15s}
+.ptr.armed{color:var(--accent)}
+.ptr.armed .hd,.ptr.spin .hd{opacity:1}
+.ptr.spin svg{animation:ptrspin .7s linear infinite}
+.ptr.back,#home .pin.back{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.poster.anim *,.poster.out,.wrap.enter{animation:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#flash.go{animation:fl .6s ease-out 1}}
 
@@ -527,7 +537,7 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
   <div class="frow2"><button type="button" class="sec" id="d2No">Retour</button><button type="button" class="pri" id="d2Yes">Soumettre</button></div>
 </div></div>
 
-<section class="poster" id="home" hidden aria-label="Accueil"><div class="pin">
+<section class="poster" id="home" hidden aria-label="Accueil"><div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="hd" d="M17.6 3.2v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pin">
   <span class="pdate" id="hDate"></span>
   <div class="lt"><h2>Aujourd'hui</h2><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" style="color:var(--accent)"><use href="#sun"/></svg></div>
   <section class="dusk">
@@ -1466,6 +1476,54 @@ function startApp(PLAN,SESSION){
   $("finBtn").addEventListener("click",function(){leave("fin",showHome);});
   $("homeBtn").addEventListener("click",showHome);
 
+  // ---- accueil : tirer vers le bas pour rafraîchir (comme sur iPhone) ----
+  // la flèche suit le doigt ; passé le seuil elle s'arme, et le rafraîchissement ne part qu'au relâchement.
+  // Si on remonte sous le seuil avant de lâcher, rien ne se passe.
+  (function(){
+    var home=$("home"),pin=home.querySelector(".pin"),ptr=$("ptr"),TH=64,HOLD=52;
+    var y0=null,x0=0,pulling=false,armed=false,busy=false;
+    function pull(d){return d<=0?0:d*.55/(1+d/600);} // résistance qui augmente avec la distance
+    function paint(p,spin){
+      pin.style.transform=p?"translateY("+p+"px)":"";
+      var k=Math.min(1,p/TH);
+      ptr.style.opacity=spin?1:k;
+      ptr.style.transform="translateY("+Math.max(0,(p-30)/2)+"px) rotate("+(spin?0:k*300)+"deg) scale("+(spin?1:.6+.4*k)+")";
+    }
+    function anim(on){pin.classList.toggle("back",on);ptr.classList.toggle("back",on);}
+    function reset(){anim(true);ptr.classList.remove("armed","spin");paint(0);armed=false;}
+    function go(){
+      busy=true;anim(true);ptr.classList.remove("armed");ptr.classList.add("spin");paint(HOLD,true);
+      try{sessionStorage.setItem("serie21-ptr","1");}catch(e){}
+      var t0=Date.now(),wait=new Promise(function(r){setTimeout(r,10000);});
+      Promise.race([Store.refresh().catch(function(){}),wait]).then(function(){
+        setTimeout(function(){location.reload();},Math.max(0,700-(Date.now()-t0)));
+      });
+    }
+    home.addEventListener("touchstart",function(e){
+      if(busy||e.touches.length>1||home.scrollTop>0){y0=null;return;}
+      y0=e.touches[0].clientY;x0=e.touches[0].clientX;pulling=false;
+    },{passive:true});
+    home.addEventListener("touchmove",function(e){
+      if(y0==null||busy)return;
+      if(e.touches.length>1){y0=null;if(pulling){pulling=false;reset();}return;}
+      var t=e.touches[0],d=t.clientY-y0;
+      if(!pulling){
+        if(home.scrollTop>0||d<0){y0=null;return;}           // on fait défiler la page : pas de rafraîchissement
+        if(d<4)return;
+        if(Math.abs(t.clientX-x0)>d){y0=null;return;}       // geste horizontal
+        pulling=true;anim(false);
+      }
+      if(e.cancelable)e.preventDefault();
+      var p=pull(d);armed=p>=TH;ptr.classList.toggle("armed",armed);paint(p);
+    },{passive:false});
+    function end(e){
+      if(y0==null&&!pulling)return;y0=null;
+      if(!pulling)return;pulling=false;
+      if(armed&&e.type==="touchend")go();else reset();
+    }
+    home.addEventListener("touchend",end);home.addEventListener("touchcancel",end);
+  })();
+
   // ---- historique : lit toutes les séances de la base, la plus récente en haut ----
   var histDocs=[],actDocs=[],histOpen={},histEx=null;
   function listDocs(){return histDocs.concat(actDocs).sort(function(a,c){return a.id<c.id?1:a.id>c.id?-1:0;});}
@@ -1716,7 +1774,8 @@ function startApp(PLAN,SESSION){
   $("histClose").addEventListener("click",closeHist);
 
   merge(localLoad());$("notes").value=state.notes;render();
-  if(!state.start||state.sub){try{showHome();}catch(e){console.error(e);}}
+  var fromPtr=false;try{fromPtr=sessionStorage.getItem("serie21-ptr")==="1";sessionStorage.removeItem("serie21-ptr");}catch(e){}
+  if(!state.start||state.sub||fromPtr){try{showHome();}catch(e){console.error(e);}}
   paintStatus();
   // séance déjà sur GitHub (autre appareil, ou reprise) : on garde la version la plus récente
   Store.get("sessions/"+SESSION+".json").then(function(remote){

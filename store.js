@@ -213,7 +213,18 @@ var Store = (function () {
     flushAll();
   }
 
+  // tirer pour rafraîchir : relit le plan (du jour et de la séance ouverte), les séances, et envoie la file d'attente.
+  // Le cache local est mis à jour ; il suffit ensuite de recharger la page.
+  function refresh() {
+    var days = {}; days[ymd(new Date())] = 1; if (Store.session) days[String(Store.session).slice(0, 10)] = 1;
+    var jobs = Object.keys(days).map(function (d) { return loadPlan(d).catch(function () {}); });
+    if (Store.planDate) jobs.push(get("plans/" + Store.planDate + ".json").catch(function () {}));
+    jobs.push(listSessions().catch(function () {}), flushAll().catch(function () {}));
+    return Promise.all(jobs);
+  }
+
   return {
+    refresh: refresh,
     cfg: cfg, setCfg: setCfg, get: get, put: put, remove: remove, flushAll: flushAll, listSessions: listSessions,
     local: local, outboxCount: function () { return Object.keys(outbox()).length; },
     status: status, markCurrent: markCurrent, test: test, boot: boot, ymd: ymd
