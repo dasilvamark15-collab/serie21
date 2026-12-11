@@ -224,6 +224,7 @@ textarea{width:100%;min-height:96px;border:0;border-radius:12px;background:var(-
 #addForm .fl{font:400 13px var(--sys);color:var(--muted);display:block;margin:0 0 5px 4px}
 #fName{text-align:left;padding:0 12px;font:400 17px var(--sys)}
 .frow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.frow.cd{grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr)}.frow>[hidden]{display:none}
 select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surface2);color:var(--ink);font:400 16px var(--sys);padding:0 8px}
 .frow2{display:flex;gap:8px;margin-top:14px}
 .pri,.sec,.dang{height:50px;flex:1;border-radius:14px;border:0;font:600 17px var(--sys);cursor:pointer}
@@ -525,6 +526,7 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
         <select id="fKind"><option value="kg">Charge + reps</option><option value="bw">Reps seules</option><option value="time">Durée (s)</option><option value="cardio">Cardio (min)</option></select></div>
       <div><label class="fl" for="fSets">Séries</label><input id="fSets" type="text" inputmode="numeric" value="3"></div>
       <div><label class="fl" for="fRest">Repos (s)</label><input id="fRest" type="text" inputmode="numeric" value="60"></div>
+      <div hidden><label class="fl" for="fDur">Durée (min)</label><input id="fDur" type="text" inputmode="numeric" value="20"></div>
     </div>
     <div class="frow2"><button type="submit" class="pri">Ajouter</button><button type="button" class="sec" id="fCancel">Annuler</button></div>
   </form>
@@ -766,20 +768,38 @@ function startApp(PLAN,SESSION){
     f.innerHTML='<label class="fl" for="f2Name">Exercice</label><input id="f2Name" type="text" autocomplete="off" maxlength="60" placeholder="Ex. Rotation externe poulie">'
       +'<div class="frow"><div><label class="fl" for="f2Kind">Type</label><select id="f2Kind">'+KINDS+'</select></div>'
       +'<div><label class="fl" for="f2Sets">Séries</label><input id="f2Sets" type="text" inputmode="numeric" value="3"></div>'
-      +'<div><label class="fl" for="f2Rest">Repos (s)</label><input id="f2Rest" type="text" inputmode="numeric" value="60"></div></div>'
+      +'<div><label class="fl" for="f2Rest">Repos (s)</label><input id="f2Rest" type="text" inputmode="numeric" value="60"></div>'
+      +'<div hidden><label class="fl" for="f2Dur">Durée (min)</label><input id="f2Dur" type="text" inputmode="numeric" value="20"></div></div>'
       +(canLink?'<label class="chkl"><input type="checkbox" id="f2Link" checked> En superset avec « <span id="f2Ln"></span> »</label>':'')
       +'<button type="submit" class="pri" style="width:100%;margin-top:14px">Créer</button>';
     body.appendChild(f);if(canLink)$("f2Ln").textContent=e.name;
-    $("f2Kind").addEventListener("change",function(){var cd=this.value==="cardio",l=$("f2Link");if(l){l.checked=!cd;l.disabled=cd;}});
+    kindUI("f2",function(cd){var l=$("f2Link");if(l){l.checked=!cd;l.disabled=cd;}});
     f.addEventListener("submit",function(ev){
       ev.preventDefault();var name=$("f2Name").value.trim();if(!name){$("f2Name").focus();return;}
-      var kind=$("f2Kind").value,ne=addCustom(name,kind,$("f2Sets").value,$("f2Rest").value),l=$("f2Link");
+      var kind=$("f2Kind").value,ne=addCustom(name,kind,$("f2Sets").value,$("f2Rest").value,$("f2Dur").value),l=$("f2Link");
       closeSheet();units();
       if(l&&l.checked&&kind!=="cardio"){link(e.id,ne.id);slideIdx[state.cur]=1;state.cur=state.cur;}
       else{var o=state.order,i=o.indexOf(u.key),j=o.indexOf(ne.id);if(j>=0)o.splice(j,1);o.splice(i+1,0,ne.id);state.cur=ne.id;}
       save();render();goTo(state.cur);
     });
     setTimeout(function(){$("f2Name").focus();},250);
+  }
+  // cardio : les cases séries et repos laissent la place à une seule case « Durée (min) ».
+  // Un nom qui ressemble à du cardio (escalier, vélo, rameur…) choisit Cardio tout seul, tant qu'on n'a pas touché au type.
+  function paintKind(p){
+    var cd=$(p+"Kind").value==="cardio",row=$(p+"Kind").closest(".frow");
+    row.classList.toggle("cd",cd);$(p+"Sets").parentNode.hidden=cd;$(p+"Rest").parentNode.hidden=cd;$(p+"Dur").parentNode.hidden=!cd;
+    return cd;
+  }
+  function kindUI(p,onChange){
+    var k=$(p+"Kind");k.dataset.touched="";
+    function upd(){var cd=paintKind(p);if(onChange)onChange(cd);}
+    k.addEventListener("change",function(){k.dataset.touched="1";upd();});
+    $(p+"Name").addEventListener("input",function(){
+      if(k.dataset.touched)return;var cd=isCardio({name:this.value});
+      if(cd!==(k.value==="cardio")){k.value=cd?"cardio":"kg";upd();}
+    });
+    upd();
   }
   var KINDS='<option value="kg">Charge + reps</option><option value="bw">Reps seules</option><option value="time">Durée (s)</option><option value="cardio">Cardio (min)</option>';
   function closeSheet(){var sh=$("sheet");sh.classList.remove("on");setTimeout(function(){sh.hidden=true;},200);}
@@ -1150,14 +1170,14 @@ function startApp(PLAN,SESSION){
   $("orgBtn").addEventListener("click",function(){organize=!organize;render();});
 
   // ---- ajout d'exercice ----
-  var form=$("addForm");
+  var form=$("addForm");kindUI("f");
   $("addBtn").addEventListener("click",function(){form.hidden=false;$("addBtn").hidden=true;if(!reduce())grow(form);$("fName").focus();});
   $("fCancel").addEventListener("click",function(){form.hidden=true;$("addBtn").hidden=false;});
   form.addEventListener("submit",function(ev){
     ev.preventDefault();
     var name=$("fName").value.trim();if(!name){$("fName").focus();return;}
-    var e=addCustom(name,$("fKind").value,$("fSets").value,$("fRest").value);
-    $("fName").value="";form.hidden=true;$("addBtn").hidden=false;state.cur=e.id;save();render();goTo(e.id);
+    var e=addCustom(name,$("fKind").value,$("fSets").value,$("fRest").value,$("fDur").value);
+    $("fName").value="";$("fKind").value="kg";$("fKind").dataset.touched="";paintKind("f");form.hidden=true;$("addBtn").hidden=false;state.cur=e.id;save();render();goTo(e.id);
   });
   // ---- muscles : programme renseigné ; exercices ajoutés devinés d'après le nom ----
   var MN={pecs:"Pectoraux",delt_ant:"Épaules (avant)",delt_post:"Épaules (arrière)",biceps:"Biceps",triceps:"Triceps",avantbras:"Avant-bras",
@@ -1235,17 +1255,17 @@ function startApp(PLAN,SESSION){
     }
     sh.hidden=false;requestAnimationFrame(function(){sh.classList.add("on");});
   }
-  function addCustom(name,kind,sets,rest){
-    var cardio=kind==="cardio";
+  function addCustom(name,kind,sets,rest,dur){
+    var cardio=kind==="cardio",mins=Math.min(300,Math.max(1,parseInt(dur,10)||20));
     var n=cardio?1:Math.min(10,Math.max(1,parseInt(sets,10)||3)),r=cardio?0:Math.min(600,Math.max(0,parseInt(rest,10)||0));
-    var e=clean({id:"x"+Date.now(),name:name,kind:cardio?"time":kind,unit:cardio?"min":"s",cardio:cardio,sets:n,rest:r});
+    var e=clean({id:"x"+Date.now(),name:name,kind:cardio?"time":kind,unit:cardio?"min":"s",cardio:cardio,sets:n,rest:r,val:cardio?mins:null});
     state.extra.push(e);state.ex[e.id]={sets:blank(n),skip:false,com:"",diff:0,restAdj:null};return e;
   }
   function clean(x){
     var kind=["kg","bw","time"].indexOf(x.kind)>=0?x.kind:"kg",n=Math.min(10,Math.max(1,+x.sets||3)),r=Math.min(600,Math.max(0,+x.rest||0));
     var mn=kind==="time"&&x.unit==="min",cardio=!!x.cardio;
-    return {id:String(x.id),name:String(x.name||"Exercice").slice(0,60),kind:kind,unit:mn?"min":"s",cardio:cardio,sets:n,val:kind==="time"?(mn?10:30):10,kg:null,rest:r,custom:true,
-      zone:cardio?"Cardio":undefined,tgt:cardio?"durée en min":n+" séries"+(kind==="time"?" · durée en "+(mn?"min":"s"):""),note:""};
+    return {id:String(x.id),name:String(x.name||"Exercice").slice(0,60),kind:kind,unit:mn?"min":"s",cardio:cardio,sets:n,val:kind==="time"?(+x.val>0?+x.val:(mn?10:30)):10,kg:null,rest:r,custom:true,
+      zone:cardio?"Cardio":undefined,tgt:cardio?(+x.val>0?x.val+" min":"durée en min"):n+" séries"+(kind==="time"?" · durée en "+(mn?"min":"s"):""),note:""};
   }
   // le cardio ne se met jamais en superset
   function isCardio(e){return !!e.cardio||e.zone==="Cardio"||/cardio|elliptique|v[ée]lo|course|marche|tapis|rameur|escalier|stepper|bike/i.test(e.name);}
