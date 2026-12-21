@@ -56,16 +56,32 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -16px
 h1{font:700 22px/1.15 var(--sys);letter-spacing:.005em;margin:0;text-wrap:balance}
 .sub{color:var(--muted);font-size:13px;margin-top:2px;display:flex;justify-content:space-between;gap:8px}
 .hrow{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
-.navb{display:flex;justify-content:space-between;align-items:center;margin:-4px -8px 6px}
-.navb .tb{background:none;color:var(--accent);font:400 17px var(--sys);padding:0 8px;height:40px;min-width:44px;display:flex;align-items:center;gap:6px}
-.navb .back svg{width:12px;height:20px}
-.navb #orgBtn.on{font-weight:600}
+.navb{display:flex;justify-content:space-between;align-items:center;margin:-2px 0 8px}
+/* boutons « verre » façon iOS 26 : rond pour le retour, capsule pour les actions */
+.gbtn{height:44px;min-width:44px;border:0;border-radius:22px;padding:0 18px;color:var(--ink);font:600 17px var(--sys);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  background:linear-gradient(180deg,var(--glass1),var(--glass2)),var(--surface2);
+  box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 var(--gl-lo),inset 0 0 0 .5px var(--gl-edge),0 2px 10px rgba(0,0,0,.08)}
+.gbtn.back{width:44px;padding:0}
+.gbtn.back svg{width:12px;height:20px;margin-left:-3px}
+.gbtn.on{background:var(--accent);color:var(--accent-ink)}
 #clock{font:700 34px/1 var(--round);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 #clock small{font:400 15px var(--sys);color:var(--muted);letter-spacing:0;margin-right:6px}
 #clock.idle{font:400 15px var(--sys);color:var(--muted)}
 .bar{height:9px;background:var(--surface2);border-radius:5px;margin-top:12px;overflow:hidden}
 .bar>i{display:block;height:100%;width:0;border-radius:5px;transition:width .3s;
   background:linear-gradient(var(--yel) 0 3px,var(--accent) 3px 6px,var(--rust) 6px 9px)}
+/* retour à l'exercice : la place est toujours réservée, l'en-tête ne bouge pas quand le bouton apparaît */
+.top{padding-right:72px}
+.top h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.refoc{position:absolute;right:16px;bottom:34px;width:56px;height:56px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--accent);color:#fff;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(240,101,31,.35);opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.3,1.35,.45,1)}
+.refoc.show{opacity:1;transform:none;pointer-events:auto}
+.refoc.show:active{transform:scale(.94)}
+.refoc>svg{width:36px;height:36px}
+.refoc .ar{position:absolute;left:-5px;top:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+.refoc .ar svg{width:12px;height:12px}
+.refoc.down .ar{top:auto;bottom:-3px}
+.refoc.down .ar svg{transform:rotate(180deg)}
 .status{font-size:13px;color:var(--muted);white-space:nowrap}
 
 .draft{font-size:13px;color:var(--muted);margin:22px 0 0}
@@ -144,6 +160,7 @@ textarea{width:100%;min-height:96px;border:0;border-radius:12px;background:var(-
 .shut{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:8px 0;padding:12px 14px 12px 16px;
   background:var(--surface);border:0;border-radius:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:62px}
 .shut::after{content:"";flex:none;width:8px;height:8px;border:solid var(--line);border-width:2.2px 2.2px 0 0;transform:rotate(45deg);margin:0 4px 0 -4px;border-radius:1px}
+.shut>div:first-child{flex:1}
 .shut .nm{font:600 17px/1.25 var(--sys)}
 .shut .sm{font-size:14px;color:var(--muted);margin-top:2px}
 .shut .st{flex:none;font:600 15px var(--round);font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -243,6 +260,9 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 #rest .in{max-width:540px;margin:0 auto;display:grid;grid-template-columns:56px minmax(70px,1fr) auto;align-items:center;gap:12px}
 #rest.fin{background:var(--accent);color:#fff}
 .rbtns{display:flex;gap:8px}
+#rest{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* hors de la séance, un chevron montre que le chrono y ramène */
+body.lock #restTime::after{content:"";display:inline-block;width:9px;height:9px;margin-left:9px;vertical-align:4px;border:solid currentColor;border-width:2.6px 2.6px 0 0;border-radius:1px;transform:rotate(45deg);opacity:.75}
 .ring{display:none}
 .sunset{width:56px;height:56px;display:block}
 .sunset .disc{transition:transform .25s linear}
@@ -252,9 +272,16 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 #rest button{height:48px;min-width:48px;border-radius:24px;border:0;background:rgba(255,255,255,.15);color:inherit;font:600 16px var(--round);cursor:pointer;padding:0 10px;flex:none}
 #rest #rx{background:var(--accent);color:#fff}
 #rest.fin button,#rest.fin #rx{background:rgba(0,0,0,.18)}
-#flash{position:fixed;inset:0;z-index:30;background:transparent;opacity:0;pointer-events:none}
-#flash.go{background:var(--accent);animation:fl .5s ease-out 3}
-@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+/* fin du repos : un cadre part du bord et avance de 60 pt (environ 10 mm) vers l'intérieur, 4 fois.
+   Classe « pulse » et pas « go » : .go est le gros bouton de l'accueil, sa hauteur de 56px réduisait le flash à une bande en haut. */
+#flash{position:fixed;inset:0;z-index:90;border-radius:48px;opacity:0;pointer-events:none}
+#flash.pulse{animation:fl .7s cubic-bezier(.2,.6,.4,1) 4}
+@keyframes fl{
+  0%{opacity:0;box-shadow:inset 0 0 0 0 var(--yel),inset 0 0 0 0 var(--accent),inset 0 0 0 0 var(--rust)}
+  18%{opacity:1}
+  55%{opacity:.9}
+  100%{opacity:0;box-shadow:inset 0 0 8px 8px var(--yel),inset 0 0 16px 20px var(--accent),inset 0 0 28px 32px var(--rust)}}
+@keyframes flstill{0%,100%{opacity:0}25%,70%{opacity:1}}
 
 /* ---- alertes (dialogues iOS) ---- */
 .dlg{position:fixed;inset:0;z-index:72;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;padding:28px;transition:background .2s}
@@ -339,7 +366,7 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .ptr.back,#home .pin.back{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.poster.anim *,.poster.out,.wrap.enter{animation:none!important}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#flash.go{animation:fl .6s ease-out 1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#flash.pulse{box-shadow:inset 0 0 6px 5px var(--yel),inset 0 0 12px 13px var(--accent),inset 0 0 22px 22px var(--rust);animation:flstill 2.8s ease-in-out 1}}
 
 /* ---- barre d'onglets ---- */
 .tabs{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--tabgap);z-index:60;height:64px;padding:6px;
@@ -382,6 +409,7 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .hhead{padding:calc(env(safe-area-inset-top,0px) + 16px) 4px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .hhead h2{font:700 34px/1.12 var(--sys);letter-spacing:.008em;margin:0}
 .hhead .tb{display:none}
+.abar{margin:0;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}.abar+.hhead{padding-top:12px}
 .hsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
 .hsum div{background:var(--surface);border-radius:14px;padding:12px 14px}
 .hsum b{display:block;font:700 24px/1.1 var(--round);font-variant-numeric:tabular-nums}
@@ -395,12 +423,29 @@ select{width:100%;height:50px;border:0;border-radius:12px;background:var(--surfa
 .chart .cg{stroke:var(--line);stroke-width:1}
 .chart text{fill:var(--muted);font:500 10px var(--sys)}
 .chart text.cv{fill:var(--ink);font-weight:700;font-size:11px}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mleg{display:flex;gap:4px;align-items:center;font:500 14px var(--sys)}
+.mleg span,.mleg button{display:flex;align-items:center;gap:6px;height:44px}
+.mleg button{border:0;background:none;color:var(--ink);font:inherit;padding:0 8px;cursor:pointer}
+.mleg button[aria-pressed=false]{color:var(--muted);text-decoration:line-through}
+.mleg svg{width:20px;height:10px;margin:0;flex:none}
+.mrng{display:grid;grid-template-columns:repeat(3,48px);background:var(--surface2);border-radius:10px;padding:2px}
+.mrng button{height:34px;border:0;border-radius:8px;background:none;color:var(--ink);font:500 14px var(--sys);cursor:pointer;padding:0}
+.mrng button.on{background:var(--surface);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+:root[data-theme="dark"] .mrng button.on{background:#636366}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mrng button.on{background:#636366}}
+.chart .dl{stroke:var(--muted);stroke-width:2;fill:none;stroke-dasharray:4 4;stroke-linejoin:round;stroke-linecap:round}
+.chart .dp{fill:var(--surface);stroke:var(--muted);stroke-width:1.8}
+.chart .ms{stroke:var(--muted);stroke-width:1}
+.msel{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.4;min-height:2.8em}
+.msel b{display:block;color:var(--ink);font-weight:600}
 .chart .cmsg{color:var(--muted);font-size:14px;margin-top:10px}
 .hrowb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;margin:8px 0 0;padding:12px 16px;
   background:var(--surface);border:0;border-radius:14px;color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
 .hrowb:active{transform:none;background:var(--surface2)}
 .hrowb.on{border-radius:14px 14px 0 0}
-.swr{position:relative;margin:8px 0 0;border-radius:14px;overflow:hidden;background:var(--rust)}
+.swr{position:relative;margin:8px 0 0;border-radius:14px;overflow:hidden}
+.swr.sw{background:var(--rust)}.swr:not(.sw) .swdel{opacity:0}
 .swr.on{border-radius:14px 14px 0 0}
 .swr .hrowb{margin:0;position:relative;z-index:1;touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.9,.25,1)}
 .swr .hrowb:active{background:var(--surface)}
@@ -497,7 +542,8 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
   <symbol id="sun" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5" fill="currentColor" mask="url(#stripes)"/></symbol>
   <symbol id="i-seance" viewBox="0 0 28 28"><rect x="2.5" y="11" width="4" height="6" rx="1.5" fill="currentColor"/><rect x="21.5" y="11" width="4" height="6" rx="1.5" fill="currentColor"/><rect x="6" y="7.5" width="4" height="13" rx="1.8" fill="currentColor"/><rect x="18" y="7.5" width="4" height="13" rx="1.8" fill="currentColor"/><rect x="10" y="12.6" width="8" height="2.8" rx="1" fill="currentColor"/></symbol>
   <symbol id="i-hist" viewBox="0 0 28 28"><path d="M4 22.5h20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 18l6-6 4.5 4L23 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-set" viewBox="0 0 28 28"><circle cx="14" cy="14" r="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 3.5v3.5M14 21v3.5M3.5 14H7M21 14h3.5M6.6 6.6l2.5 2.5M18.9 18.9l2.5 2.5M6.6 21.4l2.5-2.5M18.9 9.1l2.5-2.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-set" viewBox="0 0 28 28"><path fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" fill-rule="evenodd" d="M11.92 5.66L12.29 2.53L15.71 2.53L16.08 5.66L18.43 6.63L20.90 4.68L23.32 7.10L21.37 9.57L22.34 11.92L25.47 12.29L25.47 15.71L22.34 16.08L21.37 18.43L23.32 20.90L20.90 23.32L18.43 21.37L16.08 22.34L15.71 25.47L12.29 25.47L11.92 22.34L9.57 21.37L7.10 23.32L4.68 20.90L6.63 18.43L5.66 16.08L2.53 15.71L2.53 12.29L5.66 11.92L6.63 9.57L4.68 7.10L7.10 4.68L9.57 6.63ZM10.3 14a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0Z"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 32 32"><path d="M4 10.5V7a3 3 0 0 1 3-3h3.5M21.5 4H25a3 3 0 0 1 3 3v3.5M28 21.5V25a3 3 0 0 1-3 3h-3.5M10.5 28H7a3 3 0 0 1-3-3v-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><g fill="currentColor"><rect x="6.6" y="13.6" width="2.6" height="4.8" rx="1.1"/><rect x="22.8" y="13.6" width="2.6" height="4.8" rx="1.1"/><rect x="9" y="10.8" width="3.4" height="10.4" rx="1.4"/><rect x="19.6" y="10.8" width="3.4" height="10.4" rx="1.4"/><rect x="12" y="14.8" width="8" height="2.4"/></g></symbol>
   <symbol id="i-free" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4.5" cy="6.5" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.5" fill="currentColor"/></symbol>
   <symbol id="i-walk" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4" r="1.6" fill="currentColor" stroke="none"/><path d="M12.5 8l-2 6.5 3.2 2.8.8 4.7"/><path d="M10.5 14.5L8 21"/><path d="M12.3 8.4L9 10.5 8 13.5"/><path d="M12.6 8.6l2.2 3.2 3 .9"/></g></symbol>
@@ -506,10 +552,11 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
 </defs></svg>
 <div class="wrap">
   <header id="hdr">
-    <div class="navb"><button class="tb back" id="homeBtn" type="button" aria-label="Retour à l'accueil"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Accueil</button><button class="tb" id="orgBtn" type="button">Organiser</button></div>
+    <div class="navb"><button class="gbtn back" id="homeBtn" type="button" aria-label="Retour à l'accueil"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gbtn" id="orgBtn" type="button">Organiser</button></div>
     <div class="top"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" style="color:var(--accent)"><use href="#sun"/></svg><div><h1 id="title"></h1>
     <div class="sub"><span id="subDate"></span><span class="status" id="status"></span></div></div></div>
     <div class="hrow"><span id="clock" class="idle"></span></div>
+    <button class="refoc" id="refoc" type="button" aria-label="Retour à l'exercice en cours" aria-hidden="true" tabindex="-1"><svg aria-hidden="true"><use href="#i-focus"/></svg><i class="ar" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 10V2.2M2.6 5.4L6 2l3.4 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
     <div class="bar"><i id="prog"></i></div>
   </header>
   <p class="draft" id="draftP" hidden></p>
@@ -572,6 +619,12 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
   <div class="frow2"><button type="button" class="sec" id="d2No">Retour</button><button type="button" class="pri" id="d2Yes">Soumettre</button></div>
 </div></div>
 
+<div class="dlg" id="dlgBusy" hidden role="alertdialog" aria-modal="true" aria-labelledby="busyT" aria-describedby="busyP"><div class="box">
+  <h3 id="busyT">Séance en cours</h3>
+  <p id="busyP">Terminez d'abord la séance en cours.</p>
+  <div class="frow2"><button type="button" class="pri" id="busyGo">Reprendre la séance</button><button type="button" class="sec" id="busyNo">Fermer</button></div>
+</div></div>
+
 <section class="poster" id="home" hidden aria-label="Accueil"><div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="hd" d="M17.6 3.2v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="pin">
   <span class="pdate" id="hDate"></span>
   <div class="lt"><h2>Aujourd'hui</h2><svg class="logo" viewBox="0 0 40 40" aria-hidden="true" style="color:var(--accent)"><use href="#sun"/></svg></div>
@@ -619,6 +672,7 @@ header{border-bottom:0;box-shadow:inset 0 -1px 0 var(--gl-lo),0 .5px 0 var(--gl-
 </div></section>
 
 <section class="hist set" id="act" hidden aria-label="Activité"><div class="hin">
+  <div class="navb abar"><button class="gbtn back" id="aBack" type="button" aria-label="Retour à l'accueil"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="hhead"><h2 id="aT">Marche</h2></div>
   <div class="card">
     <div id="aNameW"><label class="fl" for="aName">Nom de l'activité</label>
@@ -831,6 +885,7 @@ function startApp(PLAN,SESSION){
   function render(){
     paintMode();
     var ck0=organize?null:curKey(units()),chg=ck0!==lastOpen,was=lastOpen,before={};
+    if(chg)openHow={}; // autre exercice (ou fiche repliée) : les consignes se referment
     if(chg)[ck0,was].forEach(function(k){var el=k&&$("u-"+k);if(el)before[k]=el.getBoundingClientRect().height;});
     var prevK={},firstR=renderedOnce;list.querySelectorAll("[data-k]").forEach(function(x){prevK[x.dataset.k]=1;});renderedOnce=true;
     list.textContent="";var us=units(),ck=ck0,prev=null;lastOpen=ck;
@@ -856,6 +911,7 @@ function startApp(PLAN,SESSION){
     });
     $("orgBtn").textContent=organize?"Terminé":"Organiser";$("orgBtn").classList.toggle("on",organize);
     progress();paintSubmit();renderBilan();paintClock();if(nextKey)paintNext();
+    if(ck)lastExo=ck;queueRefoc();if(animH)setTimeout(queueRefoc,320);
   }
 
   function shutRow(u){
@@ -946,15 +1002,50 @@ function startApp(PLAN,SESSION){
     paintPills(sc,i);
   }
   function goSlide(k,i){slideIdx[k]=i;var sc=list.querySelector('.sc[data-k="'+k+'"]');if(sc)setSlide(sc,i,true);}
-  function goEl(el){
+  function goEl(el,now){
     if(!el)return;var h=$("hdr"),top=parseFloat(getComputedStyle(h).top)||0;
     var y=el.getBoundingClientRect().top+window.scrollY-top-h.offsetHeight-12;
-    window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+    window.scrollTo({top:Math.max(0,y),behavior:now?"auto":"smooth"});
+  }
+  // ---- retour à l'exercice : celui qui est ouvert, sinon le dernier ouvert ----
+  var lastExo=null;
+  function exoKey(){
+    var us=units(),c=curKey(us);if(c)return c;
+    if(!us.some(function(u){return !uDone(u);}))return null; // tout est fait : rien à reprendre
+    if(us.some(function(u){return u.key===lastExo;}))return lastExo;
+    return us.filter(function(u){return !uDone(u);})[0].key;
+  }
+  function goExo(now){
+    var k=exoKey();if(!k)return;
+    if(organize||curKey(units())!==k){organize=false;state.cur=k;save();render();}
+    goTo(k,now);
+  }
+  function paintRefoc(){
+    var b=$("refoc"),k=organize||state.sub?null:exoKey(),el=k&&$("u-"+k),on=false;
+    if(el){
+      var r=el.getBoundingClientRect(),top=$("hdr").getBoundingClientRect().bottom,
+        bot=(restEl&&restEl.classList.contains("show")?restEl:document.querySelector(".tabs")).getBoundingClientRect().top;
+      // moins de 50 px visibles = sorti de l'écran
+      if(r.bottom<top+50){on=true;b.classList.remove("down");}else if(r.top>bot-50){on=true;b.classList.add("down");}
+    }
+    if(b.classList.contains("show")===on)return;
+    b.classList.toggle("show",on);b.setAttribute("aria-hidden",String(!on));b.tabIndex=on?0:-1;
+  }
+  var refocQ=false;
+  function queueRefoc(){if(refocQ)return;refocQ=true;requestAnimationFrame(function(){refocQ=false;paintRefoc();});}
+  window.addEventListener("scroll",queueRefoc,{passive:true});window.addEventListener("resize",queueRefoc);
+  $("refoc").addEventListener("click",function(){goExo();});
+  // depuis n'importe quel écran : on ferme ce qui est ouvert et on retombe sur l'exercice
+  function toSession(){
+    var away=document.body.classList.contains("lock");
+    if(!$("hist").hidden)closeHist();if(!$("set").hidden)closeSet();if(!$("act").hidden)closeAct();
+    if(!$("home").hidden){closeHome("home");document.querySelector(".wrap").classList.remove("enter");}
+    tabOn("seance");goExo(away);
   }
   var animH=false;
   function reduce(){return !!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);}
   // on attend la fin de l'ouverture pour viser la bonne position
-  function goTo(k){if(animH)setTimeout(function(){goEl($("u-"+k));},310);else goEl($("u-"+k));}
+  function goTo(k,now){if(animH)setTimeout(function(){goEl($("u-"+k),now);},310);else goEl($("u-"+k),now);}
   function collapse(k){cancelNext();state.cur="-";save();render();goTo(k);}
   // ---- passage au suivant : bouton, ou automatique 5 s après la note (annulé si tu touches la fiche) ----
   var nextKey=null,nextLeft=0,nextT=null;
@@ -1423,7 +1514,9 @@ function startApp(PLAN,SESSION){
     if(!tick)return;endAt+=d*1000;restTot=Math.max(1000,restTot+d*1000);upd();
     if(restFor&&S(restFor.id)){var st=S(restFor.id);st.restAdj=Math.max(0,Math.min(600,restOf(restFor)+d));save();render();}
   }
-  function flash(){var x=$("flash");x.classList.remove("go");void x.offsetWidth;x.classList.add("go");}
+  function flash(){var x=$("flash");x.classList.remove("pulse");void x.offsetWidth;x.classList.add("pulse");}
+  // toucher le chrono (hors boutons) : retour à l'exercice en cours, depuis n'importe quel écran
+  restEl.addEventListener("click",function(ev){if(ev.target.closest("button"))return;toSession();});
   $("rx").addEventListener("click",hideRest);
   $("rp").addEventListener("click",function(){adj(15);});
   $("rm").addEventListener("click",function(){adj(-15);});
@@ -1452,6 +1545,8 @@ function startApp(PLAN,SESSION){
     if(state.sub){newSession(state.free);showHome();return;}
     state.ex={};state.extra=[];state.notes="";state.sub=0;state.motiv=0;state.start=0;state.dur=0;state.order=[];state.cur=null;state.groups={};state.unlinked=[];errDiff={};errKg=null;errMotiv=false;if(state.free){$("addForm").hidden=false;$("addBtn").hidden=true;}
     cancelNext();openCom={};openNote={};openHow={};slideIdx={};lastOpen=null;ensure();$("notes").value="";hideRest();save();render();window.scrollTo(0,0);
+    // séance oubliée d'un autre jour : on recharge pour repartir sur la date et le programme d'aujourd'hui
+    if(SESSION.slice(0,10)!==Store.ymd(new Date())){location.reload();return;}
     showHome();
   }
 
@@ -1518,8 +1613,23 @@ function startApp(PLAN,SESSION){
     leaving=true;hm_.classList.remove("anim");void hm_.offsetWidth;hm_.classList.add("out");setTimeout(function(){closeHome(id);if(then)then();},280);
   }
   function play(el){leaving=false;el.classList.remove("anim","out");void el.offsetWidth;el.classList.add("anim");el.hidden=false;el.scrollTop=0;document.body.classList.add("lock");}
-  $("goBtn").addEventListener("click",function(){unlock();wake();leave("home");});
+  // ---- une seule séance à la fois : salle ou activité chronométrée ----
+  function gymOn(){return !!state.start&&!state.sub;}
+  function actOn(){var r=jget("serie21-actrun");return r&&ACTS[r.act]?r:null;}
+  var busyAct=null;
+  function busy(run){
+    busyAct=run?run.act:null;
+    $("busyT").textContent=run?(run.name||ACTS[run.act].label)+" en cours":"Séance en cours";
+    openDlg($("dlgBusy"));$("busyGo").focus();
+  }
+  $("busyNo").addEventListener("click",function(){closeDlg($("dlgBusy"));});
+  $("dlgBusy").addEventListener("click",function(ev){if(ev.target===$("dlgBusy"))closeDlg($("dlgBusy"));});
+  $("busyGo").addEventListener("click",function(){var a=busyAct;closeDlg($("dlgBusy"));if(a)openAct(a);else toSession();});
+  $("goBtn").addEventListener("click",function(){
+    var r=actOn();if(r&&!state.start&&!state.sub){busy(r);return;}
+    unlock();wake();leave("home");});
   $("freeBtn").addEventListener("click",function(){
+    var r=actOn();if(r){busy(r);return;}
     unlock();wake();
     // séance libre ↔ séance du jour, seulement si rien n'est en cours
     if(state.sub||!state.free)newSession(true);else newSession(false);
@@ -1653,6 +1763,9 @@ function startApp(PLAN,SESSION){
      [difs.length?fr(difs.reduce(function(a,c){return a+c;},0)/difs.length)+"/5":"—","difficulté moy."]
     ].forEach(function(x){var c=mk("div");c.appendChild(mk("b",null,x[0]));c.appendChild(mk("span",null,x[1]));sum.appendChild(c);});
     b.appendChild(sum);
+    // motivation et difficulté, séance par séance
+    b.appendChild(mk("h3","hsec","Motivation et difficulté"));
+    var mc=mk("div","chart");b.appendChild(mc);drawMotiv(mc);
     // progression générale : un indicateur global par séance
     b.appendChild(mk("h3","hsec","Progression générale"));
     var gc=mk("div","chart"),gs=document.createElement("select");gs.setAttribute("aria-label","Indicateur suivi");
@@ -1793,20 +1906,68 @@ function startApp(PLAN,SESSION){
     var lp=pts[pts.length-1];svg.appendChild(el("text",{x:X(pts.length-1),y:Y(lp.v)-8,"text-anchor":"end","class":"cv"},tick(lp.v)));
     box.appendChild(svg);
   }
+  // ---- motivation et difficulté : deux courbes sur la même échelle de 1 à 5 ----
+  var mRange=10,mSel=null,mDiff=true;try{mDiff=localStorage.getItem("serie21-mdiff")!=="0";}catch(e){}
+  function drawMotiv(box){
+    box.textContent="";
+    var NS="http://www.w3.org/2000/svg",W=320,H=164,L=20,R=12,T=12,B=24;
+    function el(n,a,txt){var e=document.createElementNS(NS,n);Object.keys(a).forEach(function(k){e.setAttribute(k,a[k]);});if(txt!=null)e.textContent=txt;return e;}
+    function key(l,p){var k=el("svg",{viewBox:"0 0 20 10","aria-hidden":"true"});k.appendChild(el("line",{x1:1,x2:19,y1:5,y2:5,"class":l}));k.appendChild(el("circle",{cx:10,cy:5,r:3,"class":p}));return k;}
+    var pts=histDocs.slice(0,mRange||histDocs.length).reverse().map(function(x){return {id:x.id,th:x.d.theme,m:+x.d.motiv||null,d:+x.d.diffAvg||null};});
+    // légende (la difficulté se masque) et période
+    var top=mk("div","mtop"),leg=mk("div","mleg"),lm=mk("span");lm.appendChild(key("cl","cp"));lm.appendChild(document.createTextNode("Motivation"));leg.appendChild(lm);
+    var ld=btn("","",function(){mDiff=!mDiff;try{localStorage.setItem("serie21-mdiff",mDiff?"1":"0");}catch(e){}drawMotiv(box);});
+    ld.appendChild(key("dl","dp"));ld.appendChild(document.createTextNode("Difficulté"));ld.setAttribute("aria-pressed",String(mDiff));leg.appendChild(ld);
+    var rg=mk("div","mrng");rg.setAttribute("role","group");rg.setAttribute("aria-label","Nombre de séances");
+    [[10,"10"],[30,"30"],[0,"Tout"]].forEach(function(o){var q=btn(mRange===o[0]?"on":"",o[1],function(){mRange=o[0];drawMotiv(box);});q.setAttribute("aria-pressed",String(mRange===o[0]));rg.appendChild(q);});
+    top.appendChild(leg);top.appendChild(rg);box.appendChild(top);
+    if(!pts.some(function(p){return p.m||p.d;})){box.appendChild(mk("p","cmsg","Aucune note sur cette période."));return;}
+    var n=pts.length,sel=pts.map(function(p){return p.id;}).indexOf(mSel);if(sel<0)sel=n-1;
+    function X(i){return n<2?(L+W-R)/2:L+6+(W-L-R-12)*i/(n-1);}
+    function Y(v){return T+(H-T-B)*(5-v)/4;}
+    var svg=el("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Motivation"+(mDiff?" et difficulté":"")+" sur 5, "+n+" séances"});
+    svg.style.touchAction="manipulation";
+    [1,2,3,4,5].forEach(function(v){svg.appendChild(el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),"class":"cg"}));svg.appendChild(el("text",{x:L-6,y:Y(v)+3.5,"text-anchor":"end"},String(v)));});
+    var guide=el("line",{y1:T,y2:H-B,"class":"ms"});svg.appendChild(guide);
+    var big=n>30?2:3.5,dots=[];
+    // séance sans note : pas de point, la ligne relie les notes voisines
+    function serie(k,l,p){
+      var a=pts.map(function(x,i){return x[k]?{i:i,v:x[k]}:null;}).filter(Boolean);
+      if(a.length>1)svg.appendChild(el("polyline",{points:a.map(function(q){return X(q.i)+","+Y(q.v);}).join(" "),"class":l}));
+      a.forEach(function(q){var c=el("circle",{cx:X(q.i),cy:Y(q.v),r:big,"class":p});dots.push([q.i,c]);svg.appendChild(c);});
+    }
+    if(mDiff)serie("d","dl","dp");serie("m","cl","cp");
+    var step=Math.ceil(n/6);
+    pts.forEach(function(p,i){if(i===n-1||(i%step===0&&n-1-i>=step*.7))
+      svg.appendChild(el("text",{x:X(i),y:H-6,"text-anchor":n<2?"middle":i===0?"start":i===n-1?"end":"middle"},dFmt(p.id,{day:"numeric",month:"numeric"})));});
+    var out=mk("div","msel");out.setAttribute("aria-live","polite");
+    function pick(i){
+      var p=pts[i];sel=i;guide.setAttribute("x1",X(i));guide.setAttribute("x2",X(i));
+      dots.forEach(function(q){q[1].setAttribute("r",q[0]===i?5:big);});
+      out.textContent="";out.appendChild(mk("b",null,dFmt(p.id,{weekday:"long",day:"numeric",month:"short"}).replace(/^./,function(c){return c.toUpperCase();})+(p.th?" · "+String(p.th):"")));
+      out.appendChild(document.createTextNode("Motivation "+(p.m?p.m+"/5":"non notée")+(mDiff?" · difficulté "+(p.d?fr(p.d)+"/5":"non notée"):"")));
+    }
+    // toucher n'importe où dans le graphique choisit la séance la plus proche
+    svg.addEventListener("click",function(ev){var r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)*W/r.width,b=0;
+      pts.forEach(function(p,i){if(Math.abs(X(i)-x)<Math.abs(X(b)-x))b=i;});mSel=pts[b].id;pick(b);});
+    pick(sel);box.appendChild(svg);box.appendChild(out);
+  }
   // ---- glisser une séance vers la gauche : bouton Supprimer ----
   var swOpen=null;
-  function closeSwipe(){if(swOpen){swOpen.style.transform="";swOpen.dataset.sw="";swOpen=null;}}
+  function closeSwipe(){if(swOpen){var r=swOpen;r.style.transform="";r.dataset.sw="";swOpen=null;hideRed(r);}}
+  // le rouge ne reste derrière la carte que pendant le geste, sinon il dépasse dans les angles arrondis
+  function hideRed(row){clearTimeout(row._red);row._red=setTimeout(function(){if(row.dataset.sw!=="1"&&row.parentNode)row.parentNode.classList.remove("sw");},reduce()?0:270);}
   function swipe(wrap,row){
     var x0=0,y0=0,dx=0,drag=false,id=null,W=96;
     row.addEventListener("pointerdown",function(ev){if(swOpen&&swOpen!==row)closeSwipe();id=ev.pointerId;x0=ev.clientX;y0=ev.clientY;dx=0;drag=false;});
     row.addEventListener("pointermove",function(ev){
       if(ev.pointerId!==id)return;var mx=ev.clientX-x0,my=ev.clientY-y0;
-      if(!drag){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.2){drag=true;row.setPointerCapture(id);row.style.transition="none";}else return;}
+      if(!drag){if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.2){drag=true;clearTimeout(row._red);wrap.classList.add("sw");row.setPointerCapture(id);row.style.transition="none";}else return;}
       var base=row.dataset.sw==="1"?-W:0;dx=Math.max(-W-40,Math.min(0,base+mx));row.style.transform="translateX("+dx+"px)";
     });
     function end(){if(id==null)return;id=null;row.style.transition="";
       if(!drag)return;
-      if(dx<-W/2){row.style.transform="translateX("+(-W)+"px)";row.dataset.sw="1";swOpen=row;}else{row.style.transform="";row.dataset.sw="";if(swOpen===row)swOpen=null;}
+      if(dx<-W/2){row.style.transform="translateX("+(-W)+"px)";row.dataset.sw="1";swOpen=row;}else{row.style.transform="";row.dataset.sw="";if(swOpen===row)swOpen=null;hideRed(row);}
       row._sw=Date.now();drag=false;}
     row.addEventListener("pointerup",end);row.addEventListener("pointercancel",end);
   }
@@ -1868,9 +2029,12 @@ function startApp(PLAN,SESSION){
   }
   function closeAct(){clearInterval(actTick);curAct=null;$("act").hidden=true;if($("home").hidden&&$("fin").hidden)document.body.classList.remove("lock");}
   ["aName","aDate","aH","aM","aKm","aDp","aCom"].forEach(function(id){$(id).addEventListener("input",saveDraft);});
-  $("actMarche").addEventListener("click",function(){openAct("marche");});
-  $("actVelo").addEventListener("click",function(){openAct("velo");});
-  $("actAutre").addEventListener("click",function(){openAct("autre");});
+  // l'activité dont le chrono tourne reste toujours accessible, pour pouvoir l'arrêter
+  function tryAct(kind){var r=actOn();if(r&&r.act===kind){openAct(kind);return;}if(gymOn()){busy(null);return;}if(r){busy(r);return;}openAct(kind);}
+  $("actMarche").addEventListener("click",function(){tryAct("marche");});
+  $("actVelo").addEventListener("click",function(){tryAct("velo");});
+  $("actAutre").addEventListener("click",function(){tryAct("autre");});
+  $("aBack").addEventListener("click",function(){closeAct();paintActRows();}); // le brouillon est gardé
   $("aCancel").addEventListener("click",function(){jput("serie21-actdraft",null);closeAct();paintActRows();});
   $("aRun").addEventListener("click",function(){
     var r=jget("serie21-actrun");
