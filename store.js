@@ -53,6 +53,10 @@ var Store = (function () {
     });
   }
 
+  // petits fichiers à la racine (profil, exercices créés, avis) : ce qui attend d'être envoyé, sinon la copie en cache
+  function doc(path) { var o = outbox()[path]; if (o) return o.data; var c = cache()[path]; return c ? c.data : null; }
+  function loadDocs() { return Promise.all(["profil.json", "exercices.json", "avis.json"].map(function (p) { return pending(p) ? null : get(p).catch(function () {}); })); }
+
   // liste un dossier : [{name, sha}] (null si le dossier n'existe pas)
   function ls(dir) {
     return api("GET", dir).then(function (r) {
@@ -74,7 +78,7 @@ var Store = (function () {
     var id = path.split("/").pop().replace(/\.json$/, "");
     if (o.data === null) return del(path, o);
     function attempt(sha, retry) {
-      var body = { message: (path.indexOf("plans/") === 0 ? "Plan " : "Séance ") + id,content: enc(JSON.stringify(o.data, null, 1) + "\n") };
+      var body = { message: (path.indexOf("plans/") === 0 ? "Plan " : path.indexOf("/") < 0 ? "Réglages " : "Séance ") + id,content: enc(JSON.stringify(o.data, null, 1) + "\n") };
       if (sha) body.sha = sha;
       return api("PUT", path, body).then(function (r) {
         cacheSet(path, r && r.content ? r.content.sha : sha, o.data);
@@ -219,12 +223,12 @@ var Store = (function () {
     var days = {}; days[ymd(new Date())] = 1; if (Store.session) days[String(Store.session).slice(0, 10)] = 1;
     var jobs = Object.keys(days).map(function (d) { return loadPlan(d).catch(function () {}); });
     if (Store.planDate) jobs.push(get("plans/" + Store.planDate + ".json").catch(function () {}));
-    jobs.push(listSessions().catch(function () {}), flushAll().catch(function () {}));
+    jobs.push(loadDocs(), listSessions().catch(function () {}), flushAll().catch(function () {}));
     return Promise.all(jobs);
   }
 
   return {
-    refresh: refresh,
+    refresh: refresh, doc: doc, loadDocs: loadDocs,
     cfg: cfg, setCfg: setCfg, get: get, put: put, remove: remove, flushAll: flushAll, listSessions: listSessions,
     local: local, outboxCount: function () { return Object.keys(outbox()).length; },
     status: status, markCurrent: markCurrent, test: test, boot: boot, ymd: ymd
