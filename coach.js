@@ -301,7 +301,8 @@ var Coach = (function () {
       else if (mv === 2 || (mv === 1 && v >= e.hi)) { r.kg = up(e, kg); r.val = r.kg > kg * 1.1 ? e.lo : Math.min(e.hi, Math.max(e.lo, v)); }
       else if (mv === 1) r.val = Math.min(e.hi, v + 2);
       else r.val = Math.min(Math.max(e.hi, v), v);
-    } else if (mv === -1) r.val = Math.max(S, v - (e.kind === "time" && S === 5 ? 10 : e.cardio ? 2 : 2));
+    } else if (mv === -1 && o.miss && d !== 5 && !H.off) r.val = Math.max(1, v); // déjà sous l'objectif : on repart de ce qui a été tenu
+    else if (mv === -1) r.val = Math.max(S, v - (e.kind === "time" && S === 5 ? 10 : e.cardio ? 2 : 2));
     else if (mv > 0) {
       var w = v + S * mv; r.val = Math.max(Math.min(v, e.hi), Math.min(e.hi, w));
       if (v >= e.hi && !e.cardio) why = "maximum atteint, ralentis le mouvement ou choisis une variante plus dure";
