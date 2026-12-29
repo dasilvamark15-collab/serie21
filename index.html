@@ -1160,8 +1160,8 @@ function startApp(PLAN,SESSION){
   function armCancel(el,u){el.addEventListener("pointerdown",function(ev){
     if(nextKey===u.key&&!(ev.target.closest&&ev.target.closest(".next"))&&!(ev.target.closest&&ev.target.closest(".sgrid")))cancelNext();},true);}
   function advance(fromKey){
-    var us=units(),i=us.map(function(u){return u.key;}).indexOf(fromKey);
-    var nx=us.slice(i+1).filter(function(u){return !uDone(u);})[0]||us.filter(function(u){return !uDone(u);})[0];
+    // toujours l'exercice non terminé le plus haut de la liste, même si on vient d'en faire un plus bas
+    var nx=units().filter(function(u){return u.key!==fromKey&&!uDone(u);})[0];
     state.cur=nx?nx.key:null;save();render();
     if(nx)goTo(nx.key);else goEl($("bilan"));
   }
