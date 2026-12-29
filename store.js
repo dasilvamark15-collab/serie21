@@ -162,9 +162,12 @@ var Store = (function () {
   }
   function loadPlan(day) {
     return ls("plans").then(function (files) {
-      var d = pickPlan(day, files.map(function (f) { return f.name; }));
-      jset("serie21-plandate-" + day, d);
-      return d ? get("plans/" + d + ".json") : null;
+      var names = files.map(function (f) { return f.name; });
+      function use(d) { jset("serie21-plandate-" + day, d); return d ? get("plans/" + d + ".json") : null; }
+      var d = pickPlan(day, names);
+      // programme d'un jour passé : on relit d'abord les séances du dépôt, pour ne pas reproposer une séance déjà faite
+      if (d && d !== day) return listSessions().then(function () { return use(pickPlan(day, names)); });
+      return use(d);
     });
   }
   function cachedPlanFor(day) {
